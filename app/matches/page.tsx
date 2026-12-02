@@ -39,7 +39,11 @@ export default function MatchesPage() {
 
                                                     <span>{getPlayerName(players, id)}</span>
                                                 </Link>
-                                                <span>{maskMatchCount(match.goals[id] || 0)} goals</span>
+                                                <span>
+                                                    {maskMatchCount(match.goals?.[id] || 0)} goals
+                                                    <span className="text-gray-500"> · </span>
+                                                    {maskMatchCount(match.assists?.[id] || 0)} assists
+                                                </span>
                                             </li>
                                         ))}
                                     </ul>
