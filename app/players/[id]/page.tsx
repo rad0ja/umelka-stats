@@ -13,6 +13,10 @@ import { computeMostWinsLossesWith } from "@/app/utils/playerVsPlayer";
 import { maskCount, maskName, maskScore, STATS_HIDDEN } from "@/app/utils/statsMask";
 import { playerStreaks } from "@/app/utils/playerStreaks";
 
+import GoatEasterEgg from "@/app/components/GoatEasterEgg";
+
+const GOAT_PLAYER_ID = "7921e286-4140-4b94-9546-843b721b22ef";
+
 export default function PlayerDetailPage() {
     const { id } = useParams();
     const playerID = id as string
@@ -26,6 +30,15 @@ export default function PlayerDetailPage() {
     const streaks = playerStreaks(allData[playerID]?.matches || []);
 
     if (!playerCalc) return <div className="p-6 text-center">Loading...</div>;
+
+    // Temporary easter egg for one player: no stats, just goats
+    if (playerID === GOAT_PLAYER_ID) {
+        return (
+            <div className="max-w-2xl mx-auto p-6">
+                <GoatEasterEgg name={playerCalc.name} />
+            </div>
+        );
+    }
 
     // Same keys as usePlayerStats, so the profile matches the (masked) leaderboards
     const matchesPlayed = STATS_HIDDEN
