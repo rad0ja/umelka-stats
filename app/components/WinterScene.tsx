@@ -9,7 +9,14 @@ const LIGHTS = ['#ef4444', '#facc15', '#3b82f6', '#f472b6'];
 
 export default function WinterScene() {
     return (
-        <svg aria-hidden className="absolute inset-0 w-full h-full" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice">
+        <svg aria-hidden className="absolute inset-0 w-full h-full" viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice">
+            <defs>
+                <linearGradient id="winter-sky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#0b1d3a" />
+                    <stop offset="1" stopColor="#1e3a5f" />
+                </linearGradient>
+            </defs>
+            <rect x="-400" y="-400" width="1200" height="800" fill="url(#winter-sky)" />
             {STARS.map(([x, y], i) => (
                 <circle key={i} className="winter-star" cx={x} cy={y} r={i % 2 ? 1.2 : 1.8} fill="#fff" style={{ animationDelay: `${i * 0.4}s` }} />
             ))}

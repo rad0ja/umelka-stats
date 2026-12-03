@@ -253,7 +253,8 @@ body {
 
 /* TEMPORARY: winter-scene (remove after the holidays) */
 .winter-banner {
-    background: linear-gradient(180deg, #0b1d3a 0%, #1e3a5f 100%);
+    background-color: #1e3a5f;
+    background-image: linear-gradient(180deg, #0b1d3a 0%, #1e3a5f 100%);
     padding-bottom: 2.5rem;
 }
 
