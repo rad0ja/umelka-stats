@@ -38,10 +38,10 @@ export default function MatchSummary({ match, players }: Props) {
                             </div>
                             <span className="flex gap-1.5 shrink-0 justify-end">
                                 {goals > 0 && (
-                                    <span className="num rounded-full bg-bib text-ink px-2 text-sm" title="Goals">⚽ {maskMatchCount(goals)}</span>
+                                    <span className="num rounded-full bg-bib text-ink px-2 text-sm" title="Goals">🎄 {maskMatchCount(goals)}</span>
                                 )}
                                 {assists > 0 && (
-                                    <span className="num rounded-full bg-surface-2 px-2 text-sm" title="Assists">🤝 {maskMatchCount(assists)}</span>
+                                    <span className="num rounded-full bg-surface-2 px-2 text-sm" title="Assists">❄️ {maskMatchCount(assists)}</span>
                                 )}
                             </span>
                             <div className="col-span-2">
