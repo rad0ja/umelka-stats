@@ -170,3 +170,83 @@ body {
         animation: whistle 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
 }
+
+/* TEMPORARY: christmas-lights (remove after the holidays) */
+.christmas-lights {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 0.5rem;
+    margin-bottom: 0.75rem;
+    border-top: 2px solid #3f3f46;
+    border-radius: 50% 50% 0 0 / 8px 8px 0 0;
+    pointer-events: none;
+}
+
+.christmas-bulb {
+    display: block;
+    width: 10px;
+    height: 16px;
+    margin-top: -1px;
+    border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+    background: currentColor;
+    box-shadow: 0 0 8px 2px currentColor;
+    opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes bulb-flash {
+        0%, 100% {
+            opacity: 1;
+            box-shadow: 0 0 12px 4px currentColor;
+        }
+        50% {
+            opacity: 0.25;
+            box-shadow: 0 0 2px 0 currentColor;
+        }
+    }
+
+    .christmas-bulb {
+        animation: bulb-flash 1.5s ease-in-out infinite;
+    }
+}
+
+/* TEMPORARY: snow (remove after the holidays) */
+.snow {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    overflow: hidden;
+    pointer-events: none;
+    transition: opacity 3s ease-out;
+}
+
+.snow-fading {
+    opacity: 0;
+}
+
+.snowflake {
+    position: absolute;
+    top: -12px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+}
+
+@keyframes snow-fall {
+    to {
+        transform: translateY(105vh);
+    }
+}
+
+@keyframes snow-sway {
+    0%, 100% {
+        margin-left: -12px;
+    }
+    50% {
+        margin-left: 12px;
+    }
+}
+
+.snowflake {
+    animation: snow-fall linear infinite, snow-sway ease-in-out infinite;
+}
