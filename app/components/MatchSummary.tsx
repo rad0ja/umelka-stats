@@ -1,6 +1,7 @@
 'use client';
 
 import {Match, Player} from "@/app/types";
+import WinterScene from "@/app/components/WinterScene";
 import { getPlayerName } from "@/app/utils/playerHelpers";
 import RecentFormBadge from "@/app/components/RecentFormBadge";
 import { getRecentForm } from "@/app/utils/form-utils";
@@ -56,12 +57,8 @@ export default function MatchSummary({ match, players }: Props) {
 
     return (
         <section className="panel overflow-hidden mb-6">
-            <div className="mowed relative text-white text-center px-4 pt-5 pb-6 overflow-hidden">
-                <svg aria-hidden className="absolute inset-0 w-full h-full opacity-25" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" fill="none" stroke="white" strokeWidth="2">
-                    <circle cx="200" cy="80" r="52" />
-                    <line x1="200" y1="0" x2="200" y2="160" />
-                    <circle cx="200" cy="80" r="3" fill="white" />
-                </svg>
+            <div className="winter-banner relative text-white text-center px-4 pt-5 pb-6 overflow-hidden">
+                <WinterScene />
                 <p className="relative font-display text-lg text-white/80">
                     Matchday {matchday} · {new Date(match.date).toLocaleDateString()}
                 </p>

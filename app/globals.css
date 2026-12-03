@@ -250,3 +250,20 @@ body {
 .snowflake {
     animation: snow-fall linear infinite, snow-sway ease-in-out infinite;
 }
+
+/* TEMPORARY: winter-scene (remove after the holidays) */
+.winter-banner {
+    background: linear-gradient(180deg, #0b1d3a 0%, #1e3a5f 100%);
+    padding-bottom: 2.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes twinkle {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.2; }
+    }
+
+    .winter-star {
+        animation: twinkle 2s ease-in-out infinite;
+    }
+}
