@@ -9,6 +9,8 @@ import Link from "next/link";
 import MostWins from "@/app/components/MostWins";
 import SeasonPicker from "@/app/components/SeasonPicker";
 import { STATS_HIDDEN } from "@/app/utils/statsMask";
+import ChristmasLights from "@/app/components/ChristmasLights";
+import Snow from "@/app/components/Snow";
 
 export default function Dashboard() {
     const { players, matches, loading } = usePlayerMatchData();
@@ -19,6 +21,8 @@ export default function Dashboard() {
 
     return (
         <div className="max-w-4xl mx-auto px-4 py-6">
+            <Snow />
+            <ChristmasLights />
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <h1 className="font-display text-4xl font-extrabold italic">Matchday</h1>
                 <SeasonPicker />
