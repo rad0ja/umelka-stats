@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuthGuard } from '@/app/hooks/useAuthGuard';
 import { useFeatureFlags } from '@/app/hooks/useFeatureFlags';
 import { refreshFeatureFlags } from '@/app/utils/featureFlags';
+import AppTraffic from '@/app/components/AppTraffic';
 
 type PlayerOption = { id: string; name: string };
 
@@ -103,6 +104,8 @@ export default function AdminPage() {
                     );
                 })}
             </ul>
+
+            <AppTraffic />
         </div>
     );
 }

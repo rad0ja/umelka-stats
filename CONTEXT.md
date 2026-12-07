@@ -28,9 +28,15 @@ _Avoid_: Masked mode, secret mode
 A named on/off switch for a temporary, app-wide feature (**Hidden stats**, the winter theme, the goat easter egg), stored in the database so it can be flipped without a deploy. Some flags carry a setting, such as which player the goat easter egg targets.
 _Avoid_: Toggle, setting, config
 
+### Admin
+
 **Admin console**:
-An unlisted page where any logged-in user flips the **Feature flags**. There is no separate admin role: being able to log in is the permission.
+An unlisted page where any logged-in user flips the **Feature flags** and sees the **App traffic**. There is no separate admin role: being able to log in is the permission.
 _Avoid_: Admin panel, settings page
+
+**App traffic**:
+How many people open the app and which pages they look at, as counted by Vercel Web Analytics: visitors, pageviews, visits over time, top pages and device type over the last 24 hours, 7 days or 30 days (Vercel keeps only about a month of data on the current plan).
+_Avoid_: Stats, analytics, usage stats (in this app "stats" always means football stats)
 
 ## Relationships
 
@@ -41,6 +47,8 @@ _Avoid_: Admin panel, settings page
 - **Hidden stats**, the winter theme and the goat easter egg are each one **Feature flag**; the winter theme is a single flag covering every winter visual
 - Until **Feature flags** have loaded (or if loading fails), **Hidden stats** counts as on and the other two as off, so real standings never flash on screen
 - During **Hidden stats**, **Board photos** are still collected but not shown, since they'd reveal the real tallies
+- **Hidden stats** does not affect **App traffic**: visit counts say nothing about the standings
+- **App traffic** counts visits, not people in the group: one player on a phone and a laptop counts as two visitors
 
 ## Example dialogue
 
