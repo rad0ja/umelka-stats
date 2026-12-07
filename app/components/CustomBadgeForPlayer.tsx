@@ -2,6 +2,7 @@
 
 import { Player } from "@/app/types";
 import { getPlayerName, getTrophy } from "@/app/utils/playerHelpers";
+import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 
 type Props = {
     id: string;
@@ -10,6 +11,7 @@ type Props = {
 };
 
 export default function CustomBadgeForPlayer({ id, players, index }: Props) {
+    useStatsHidden();
     const playerName = getPlayerName(players, id);
     const trophy = getTrophy(index);
     const playerIds: string[] = [];

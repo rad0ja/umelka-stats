@@ -7,7 +7,7 @@ import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
 import SeasonPicker, { getSeasonName } from "@/app/components/SeasonPicker";
 import StatCard from "@/app/components/StatCard";
 import { getPlayerName, MIN_MATCHES_FOR_RATIOS } from "@/app/utils/playerHelpers";
-import { STATS_HIDDEN } from "@/app/utils/statsMask";
+import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 import { computeSeasonSummary, MatchRecord, PlayerMatchRecord, PlayerRecord } from "@/app/utils/seasonSummary";
 import { Player } from "@/app/types";
 
@@ -211,6 +211,7 @@ function SeasonSummaryContent() {
 }
 
 export default function SummaryPage() {
+    const statsHidden = useStatsHidden();
     const { seasonId, seasons } = useSeason();
 
     if (!seasonId) {
@@ -227,7 +228,7 @@ export default function SummaryPage() {
     return (
         <div className="max-w-4xl mx-auto p-6">
             <h1 className="text-2xl font-bold mb-2 text-center">🏁 Season Summary - {getSeasonName(seasons, seasonId)}</h1>
-            {STATS_HIDDEN ? (
+            {statsHidden ? (
                 <p className="text-center text-gray-500 mt-6">🤫 Season summary unlocks after the last match of the season</p>
             ) : (
                 <SeasonSummaryContent />

@@ -9,6 +9,7 @@ import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
 import Link from "next/link";
 import { maskMatchCount } from "@/app/utils/statsMask";
 import BoardPhoto from "@/app/components/BoardPhoto";
+import { useFeatureFlags } from "@/app/hooks/useFeatureFlags";
 
 type Props = {
     match: Match;
@@ -17,6 +18,7 @@ type Props = {
 
 export default function MatchSummary({ match, players }: Props) {
     const { matches } = usePlayerMatchData();
+    const { winterTheme } = useFeatureFlags();
     const recentForm = getRecentForm(matches, players.map(p => p.id), 5);
     const matchday = matches.filter((m) => new Date(m.date).getTime() <= new Date(match.date).getTime()).length;
 
@@ -39,10 +41,10 @@ export default function MatchSummary({ match, players }: Props) {
                             </div>
                             <span className="flex gap-1.5 shrink-0 justify-end">
                                 {goals > 0 && (
-                                    <span className="num rounded-full bg-bib text-ink px-2 text-sm" title="Goals">🎄 {maskMatchCount(goals)}</span>
+                                    <span className="num rounded-full bg-bib text-ink px-2 text-sm" title="Goals">{winterTheme ? '🎄' : '⚽'} {maskMatchCount(goals)}</span>
                                 )}
                                 {assists > 0 && (
-                                    <span className="num rounded-full bg-surface-2 px-2 text-sm" title="Assists">❄️ {maskMatchCount(assists)}</span>
+                                    <span className="num rounded-full bg-surface-2 px-2 text-sm" title="Assists">{winterTheme ? '❄️' : '🤝'} {maskMatchCount(assists)}</span>
                                 )}
                             </span>
                             <div className="col-span-2">
@@ -57,8 +59,14 @@ export default function MatchSummary({ match, players }: Props) {
 
     return (
         <section className="panel overflow-hidden mb-6">
-            <div className="winter-banner relative text-white text-center px-4 pt-5 pb-6 overflow-hidden">
-                <WinterScene />
+            <div className={`${winterTheme ? 'winter-banner' : 'mowed'} relative text-white text-center px-4 pt-5 pb-6 overflow-hidden`}>
+                {winterTheme ? <WinterScene /> : (
+                    <svg aria-hidden className="absolute inset-0 w-full h-full opacity-25" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" fill="none" stroke="white" strokeWidth="2">
+                        <circle cx="200" cy="80" r="52" />
+                        <line x1="200" y1="0" x2="200" y2="160" />
+                        <circle cx="200" cy="80" r="3" fill="white" />
+                    </svg>
+                )}
                 <p className="relative font-display text-lg text-white/80">
                     Matchday {matchday} · {new Date(match.date).toLocaleDateString()}
                 </p>

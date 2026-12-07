@@ -24,12 +24,22 @@ _Avoid_: Match image, picture, attachment
 The stretch before a season finale when standings are deliberately scrambled so nobody knows the real order until the last match.
 _Avoid_: Masked mode, secret mode
 
+**Feature flag**:
+A named on/off switch for a temporary, app-wide feature (**Hidden stats**, the winter theme, the goat easter egg), stored in the database so it can be flipped without a deploy. Some flags carry a setting, such as which player the goat easter egg targets.
+_Avoid_: Toggle, setting, config
+
+**Admin console**:
+An unlisted page where any logged-in user flips the **Feature flags**. There is no separate admin role: being able to log in is the permission.
+_Avoid_: Admin panel, settings page
+
 ## Relationships
 
 - A **Match** is first tallied on the **Board**, then transcribed into the app
 - A **Match** has at most one **Board photo**; taking a new one replaces the old
 - A **Board photo** belongs to exactly one **Match**
 - A **Board photo** is optional: it can be attached when the **Match** is saved or any time later
+- **Hidden stats**, the winter theme and the goat easter egg are each one **Feature flag**; the winter theme is a single flag covering every winter visual
+- Until **Feature flags** have loaded (or if loading fails), **Hidden stats** counts as on and the other two as off, so real standings never flash on screen
 - During **Hidden stats**, **Board photos** are still collected but not shown, since they'd reveal the real tallies
 
 ## Example dialogue

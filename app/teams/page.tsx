@@ -9,7 +9,7 @@ import { buildTeamModel, SUGGESTED_TEAMS_KEY } from '@/app/utils/teamSuggestion'
 import { useSeason } from '@/app/context/SeasonContext';
 import SeasonPicker from '@/app/components/SeasonPicker';
 import RecentFormBadge from '@/app/components/RecentFormBadge';
-import { STATS_HIDDEN } from '@/app/utils/statsMask';
+import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 
 const ATTENDING_KEY = 'teams.attending';
 const MIN_PLAYERS = 4;
@@ -17,6 +17,7 @@ const MIN_PLAYERS = 4;
 type SeasonMatch = Match & { season_id: number | null };
 
 export default function TeamsPage() {
+    const statsHidden = useStatsHidden();
     const router = useRouter();
     const { seasonId } = useSeason();
     const [players, setPlayers] = useState<Player[]>([]);
@@ -174,7 +175,7 @@ export default function TeamsPage() {
                                     className="flex-1 flex items-center justify-between gap-2 text-left px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:hover:bg-transparent"
                                 >
                                     <span className="font-medium">{nameOf(id)}</span>
-                                    {!STATS_HIDDEN && r && (
+                                    {!statsHidden && r && (
                                         <span className="flex items-center gap-2">
                                             <span className="hidden sm:inline"><RecentFormBadge form={r.form.slice(0, 3)} /></span>
                                             <span className="text-xs tabular-nums text-gray-500 w-8 text-right">{r.rating.toFixed(0)}</span>

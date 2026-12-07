@@ -7,10 +7,12 @@ import Link from "next/link";
 import { maskMatchCount } from "@/app/utils/statsMask";
 import BoardPhoto from "@/app/components/BoardPhoto";
 import { useCurrentUser } from "@/app/hooks/useCurrentUser";
+import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 
 export default function MatchesPage() {
     const { players, matches, loading } = usePlayerMatchData();
     const user = useCurrentUser();
+    useStatsHidden(); // re-render when Hidden stats is toggled
 
     if (loading) return <div className="p-10 text-center text-muted">Loading matches…</div>
 
