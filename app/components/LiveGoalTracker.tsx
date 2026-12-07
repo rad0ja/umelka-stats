@@ -2,9 +2,19 @@
 import { useState } from 'react';
 import { Player } from "@/app/types";
 
-export default function LiveGoalTracker({ teamA, teamB, onFinish }: { teamA: Player[]; teamB: Player[]; onFinish: (goals: Record<string, number>, assists: Record<string, number>) => void }) {
-    const [goals, setGoals] = useState<Record<string, number>>({});
-    const [assists, setAssists] = useState<Record<string, number>>({});
+type Props = {
+    teamA: Player[];
+    teamB: Player[];
+    // Counts from a board draft, to check and correct instead of clicking them in
+    initialGoals?: Record<string, number>;
+    initialAssists?: Record<string, number>;
+    onFinish: (goals: Record<string, number>, assists: Record<string, number>) => void;
+};
+
+export default function LiveGoalTracker({ teamA, teamB, initialGoals, initialAssists, onFinish }: Props) {
+    const [goals, setGoals] = useState<Record<string, number>>(initialGoals ?? {});
+    const [assists, setAssists] = useState<Record<string, number>>(initialAssists ?? {});
+    const fromDraft = initialGoals !== undefined;
 
     const addGoal = (id: string) =>
         setGoals(prev => ({ ...prev, [id]: (prev[id] || 0) + 1 }));
@@ -24,6 +34,9 @@ export default function LiveGoalTracker({ teamA, teamB, onFinish }: { teamA: Pla
     return (
         <div className="p-4">
             <h2 className="font-bold text-xl mb-2">🎯 Live Goal Tracker</h2>
+            {fromDraft && (
+                <p className="text-sm text-muted mb-2">📸 Goals and assists are pre-filled from the board photo — compare them with the board and fix any that are off.</p>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {[{ label: 'Team Barevni', team: teamA }, { label: 'Team Zeleni', team: teamB }].map(({ label, team }) => (

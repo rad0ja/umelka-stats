@@ -3,9 +3,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { uploadBoardPhoto } from "@/app/utils/boardPhoto";
+import { formatMatchDate, localToday } from "@/app/utils/boardDraft";
 
-export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, onDone }: any) {
-    const [comments, setComments] = useState('');
+export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, date, initialComments = '', onDone }: any) {
+    // A board draft carries the match date; otherwise the match is dated the day it's saved
+    const [matchDate] = useState<string>(() => date || localToday());
+    const [comments, setComments] = useState(initialComments);
     const [jerseyPlayerId, setJerseyPlayerId] = useState('');
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
     const [saveError, setSaveError] = useState('');
@@ -59,7 +62,7 @@ export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, on
             goals,
             comments,
             assists,
-            date: new Date().toISOString().slice(0, 10),
+            date: matchDate,
             season_id: 10,
             jersey_player_id: jerseyPlayerId || null
         }).select('id').single();
@@ -110,6 +113,7 @@ export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, on
     return (
         <div className="p-4">
             <h2 className="font-bold text-xl mb-2">📊 Match Summary</h2>
+            <p className="mb-2">📅 {formatMatchDate(matchDate)}</p>
             <div className="mb-4">
                 <p>🟦 Team A: {totalA}</p>
                 <p>🟥 Team B: {totalB}</p>

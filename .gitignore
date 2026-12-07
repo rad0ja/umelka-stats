@@ -46,3 +46,6 @@ CLAUDE.md
 
 # local data dump from supabase/migration-to-simple/copy-data.sh
 umelka-stats-data.sql
+
+# claude.ai skill upload (built from .claude/skills/board-draft)
+/dist/

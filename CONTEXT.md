@@ -14,9 +14,17 @@ _Avoid_: Game, session
 The whiteboard where the score (and usually the scorers) is tallied by hand during a **Match**; the original record of what happened.
 _Avoid_: Tabule, scoreboard
 
+**Nickname**:
+The name a player goes by on the **Board** (e.g. "Hanys", "Stary", "Vladko"), usually not derivable from their real name. Used to match what's written on the **Board** to a player.
+_Avoid_: Alias, handle, board name
+
 **Board photo**:
 A photo of the **Board** taken at the end of a **Match**, attached to that match as evidence for its recorded score.
 _Avoid_: Match image, picture, attachment
+
+**Board draft**:
+A **Match** read off a **Board photo** by Claude (teams, goals, assists, date) and handed over as a link that opens the add-match flow pre-filled. Not saved until a logged-in person reviews it and saves it in the app.
+_Avoid_: Prefill, parsed match, import
 
 ### Seasons
 
@@ -43,6 +51,9 @@ _Avoid_: Stats, analytics, usage stats (in this app "stats" always means footbal
 - A **Match** is first tallied on the **Board**, then transcribed into the app
 - A **Match** has at most one **Board photo**; taking a new one replaces the old
 - A **Board photo** belongs to exactly one **Match**
+- A **Match**'s score is always the sum of its players' goals; when the **Board**'s team tally disagrees, the player rows win and the tally is noted in the **Match** comment
+- A **Board draft** never saves a **Match** by itself; the **Board photo** is attached in the app when the draft is saved
+- A player can have several **Nicknames** (spellings vary with whoever holds the chalk); a **Nickname** belongs to exactly one player, ignoring case and accents
 - A **Board photo** is optional: it can be attached when the **Match** is saved or any time later
 - **Hidden stats**, the winter theme and the goat easter egg are each one **Feature flag**; the winter theme is a single flag covering every winter visual
 - Until **Feature flags** have loaded (or if loading fails), **Hidden stats** counts as on and the other two as off, so real standings never flash on screen

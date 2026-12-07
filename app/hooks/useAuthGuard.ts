@@ -15,8 +15,8 @@ export function useAuthGuard() {
         const checkUser = async () => {
             const { data, error } = await supabase.auth.getUser();
             if (error || !data.user) {
-                // Remember where the user was going so the login page can send them back
-                router.push(`/login?next=${encodeURIComponent(pathname)}`);
+                // Remember where the user was going (query included, e.g. a board draft link) so the login page can send them back
+                router.push(`/login?next=${encodeURIComponent(pathname + window.location.search)}`);
             } else {
                 setUser(data.user);
             }
