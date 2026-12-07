@@ -4,6 +4,7 @@ import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import {SeasonProvider} from "@/app/context/SeasonContext";
 import AppNav from "@/app/components/AppNav";
+import FlagsProvider from "@/app/context/FlagsProvider";
 
 const body = Barlow({
   variable: "--font-body",
@@ -41,10 +42,12 @@ export default function RootLayout({
       <body
         className={`${body.variable} ${display.variable} antialiased`}
       >
-            <SeasonProvider>
-                <AppNav />
-                {children}
-            </SeasonProvider>
+            <FlagsProvider>
+                <SeasonProvider>
+                    <AppNav />
+                    {children}
+                </SeasonProvider>
+            </FlagsProvider>
         <Analytics />
       </body>
     </html>

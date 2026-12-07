@@ -2,9 +2,11 @@
 
 import { useMemo } from "react";
 import { Match } from "@/app/types";
-import { maskRecord, STATS_HIDDEN } from "@/app/utils/statsMask";
+import { maskRecord } from "@/app/utils/statsMask";
+import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 
 export function usePlayerStats(matches: Match[]) {
+    const statsHidden = useStatsHidden();
     return useMemo(() => {
         let goals: Record<string, number> = {};
         let wins: Record<string, number> = {};
@@ -48,7 +50,7 @@ export function usePlayerStats(matches: Match[]) {
             if (!(playerId in assists)) assists[playerId] = 0;
         });
 
-        if (STATS_HIDDEN) {
+        if (statsHidden) {
             goals = maskRecord(goals, 'goals');
             assists = maskRecord(assists, 'assists');
             appearances = maskRecord(appearances, 'appearances');
@@ -113,5 +115,5 @@ export function usePlayerStats(matches: Match[]) {
             getCanadianPointsPerGame,
             getAssistsPerGame
         };
-    }, [matches]);
+    }, [matches, statsHidden]);
 }

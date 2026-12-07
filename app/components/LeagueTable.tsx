@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Player } from "@/app/types";
 import { getPlayerName } from "@/app/utils/playerHelpers";
+import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 
 export type LeagueRow = {
     id: string;
@@ -21,6 +22,7 @@ type Props = {
 };
 
 export default function LeagueTable({ title, note, unit, rows, players, action }: Props) {
+    useStatsHidden();
     return (
         <section className="panel overflow-hidden">
             <header className="flex items-center justify-between gap-2 bg-pitch text-white px-4 py-2.5">

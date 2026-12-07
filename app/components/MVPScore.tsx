@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { getAllMVPs } from '@/app/utils/getAllMVPs';
 import { supabase } from '@/lib/supabase';
 import MVPDialog from "@/app/components/MVPDialog";
 import {useSeason} from "@/app/context/SeasonContext";
 import LeagueTable from "@/app/components/LeagueTable";
 import { maskName, maskScore } from "@/app/utils/statsMask";
+import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 
 type MVPPlayer = {
     id: string;
@@ -15,7 +16,8 @@ type MVPPlayer = {
 };
 
 export default function MVPScore() {
-    const [mvps, setMvps] = useState<MVPPlayer[]>([]);
+    const [rawMvps, setRawMvps] = useState<MVPPlayer[]>([]);
+    const statsHidden = useStatsHidden();
     const { seasonId } = useSeason();
 
     useEffect(() => {
@@ -28,15 +30,19 @@ export default function MVPScore() {
                 return;
             }
 
-            const allMVPs = getAllMVPs(playersData, matchesData)
-                .map((p) => ({ ...p, name: maskName(p.name), mvpScore: maskScore(p.mvpScore, `mvp:${p.id}`) }));
-            const sorted = allMVPs.sort((a, b) => b.mvpScore - a.mvpScore);
-            const nonZero = sorted.filter((p) => p.mvpScore > 0);
-            setMvps(nonZero);
+            setRawMvps(getAllMVPs(playersData, matchesData));
         };
 
         fetchAndCompute();
     }, [seasonId]);
+
+    // Masked at render time so toggling the flag re-scrambles without refetching
+    const mvps = useMemo(() => rawMvps
+        .map((p) => ({ ...p, name: maskName(p.name), mvpScore: maskScore(p.mvpScore, `mvp:${p.id}`) }))
+        .sort((a, b) => b.mvpScore - a.mvpScore)
+        .filter((p) => p.mvpScore > 0),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [rawMvps, statsHidden]);
 
     return (
         <LeagueTable

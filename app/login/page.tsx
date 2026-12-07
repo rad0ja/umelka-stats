@@ -12,7 +12,12 @@ export default function LoginPage() {
     const handleLogin = async () => {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) alert(error.message);
-        else router.push('/add-match');
+        else {
+            // Only follow same-site paths (not "//host" or "/\host"), otherwise default to add-match
+            const next = new URLSearchParams(window.location.search).get('next');
+            const isLocalPath = !!next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/\\');
+            router.push(isLocalPath ? next : '/add-match');
+        }
     };
 
     return (

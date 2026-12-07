@@ -13,9 +13,10 @@ import MVPScore from "@/app/components/MVPScore";
 import TopAssist from "@/app/components/TopAssist";
 import CanadianPointsPerGame from "../components/CanadianPointsPerGame";
 import AssistsPerGame from "../components/AssistsPerGame";
-import { STATS_HIDDEN } from "@/app/utils/statsMask";
+import { useFeatureFlags } from "@/app/hooks/useFeatureFlags";
 
 export default function StatsFull() {
+    const flags = useFeatureFlags();
     const { players, matches, loading } = usePlayerMatchData();
     const { goals, wins, appearances, assists} = usePlayerStats(matches);
 
@@ -24,7 +25,7 @@ export default function StatsFull() {
     return (
         <div className="max-w-4xl mx-auto px-4 py-6">
             <h1 className="font-display text-4xl font-extrabold italic mb-4">League tables</h1>
-            {STATS_HIDDEN && (
+            {flags.loaded && flags.hiddenStats && (
                 <p className="text-sm text-muted mb-4">🤫 Stats are scrambled until the last match of the season</p>
             )}
 

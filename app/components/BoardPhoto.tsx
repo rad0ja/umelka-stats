@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { Match } from "@/app/types";
 import { boardPhotoUrl, removeBoardPhoto, uploadBoardPhoto } from "@/app/utils/boardPhoto";
-import { STATS_HIDDEN } from "@/app/utils/statsMask";
+import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 
 type Props = {
     match: Match;
@@ -15,6 +15,7 @@ type Props = {
 
 // View button (+ add/replace/remove for logged-in users) for a match's board photo
 export default function BoardPhoto({ match, canManage = false }: Props) {
+    const statsHidden = useStatsHidden();
     const [path, setPath] = useState(match.board_photo_path ?? null);
     const [open, setOpen] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -56,7 +57,7 @@ export default function BoardPhoto({ match, canManage = false }: Props) {
     return (
         <div className="mt-3 text-center">
             <div className="flex flex-wrap justify-center gap-2">
-                {path && (STATS_HIDDEN ? (
+                {path && (statsHidden ? (
                     // The photo shows the real tallies, so it stays hidden like the rest of the stats
                     <span className="px-3 py-1 text-sm text-gray-500">🤫 Board photo hidden until the finale</span>
                 ) : (
@@ -82,7 +83,7 @@ export default function BoardPhoto({ match, canManage = false }: Props) {
             </div>
             {error && <p role="alert" className="text-sm text-red-600 dark:text-red-400 mt-2">❌ {error}</p>}
 
-            {path && !STATS_HIDDEN && (
+            {path && !statsHidden && (
                 <BoardPhotoViewer match={match} path={path} open={open} onClose={() => setOpen(false)} />
             )}
         </div>

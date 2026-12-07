@@ -1,9 +1,12 @@
+import { getFeatureFlags } from "@/app/utils/featureFlags";
+
 // Temporary "hidden stats" mode for the last match of the season.
 // Every displayed player name becomes the same fake name and every number is
 // scaled by a per-player random factor, so the real standings can't be read.
-// Set STATS_HIDDEN to false to show real stats again.
+// Toggled from /admin (feature flag `hidden_stats`); fails closed (hidden) until flags have loaded.
+// Components that call these helpers should also call `useStatsHidden()` so they re-render on change.
 
-export const STATS_HIDDEN = false;
+export const isStatsHidden = () => getFeatureFlags().hiddenStats;
 export const HIDDEN_PLAYER_NAME = "Tom Mol";
 
 // Fixed seed so the fake numbers are the same on every reload and for every viewer
@@ -26,19 +29,19 @@ export function maskFactor(key: string): number {
     return 0.6 + ((hash >>> 0) / 0xffffffff) * 0.8;
 }
 
-export const maskName = (name: string) => STATS_HIDDEN ? HIDDEN_PLAYER_NAME : name;
+export const maskName = (name: string) => isStatsHidden() ? HIDDEN_PLAYER_NAME : name;
 
 export const maskCount = (value: number, key: string) =>
-    STATS_HIDDEN ? Math.round(value * maskFactor(key)) : value;
+    isStatsHidden() ? Math.round(value * maskFactor(key)) : value;
 
 export const maskScore = (value: number, key: string) =>
-    STATS_HIDDEN ? value * maskFactor(key) : value;
+    isStatsHidden() ? value * maskFactor(key) : value;
 
 // Per-match counts are small (mostly 0-2), so a multiplier would barely change them; hide them fully instead
-export const maskMatchCount = (value: number) => STATS_HIDDEN ? '?' : value;
+export const maskMatchCount = (value: number) => isStatsHidden() ? '?' : value;
 
 export function maskRecord(record: Record<string, number>, stat: string): Record<string, number> {
-    if (!STATS_HIDDEN) return record;
+    if (!isStatsHidden()) return record;
     return Object.fromEntries(
         Object.entries(record).map(([playerId, value]) => [playerId, maskCount(value, `${stat}:${playerId}`)])
     );

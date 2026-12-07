@@ -10,16 +10,16 @@ import { playerMatchHistory } from "@/app/utils/playerMatchHistory";
 import { getAllMVPs } from "@/app/utils/getAllMVPs";
 import { useParams } from "next/navigation";
 import { computeMostWinsLossesWith } from "@/app/utils/playerVsPlayer";
-import { maskCount, maskName, maskScore, STATS_HIDDEN } from "@/app/utils/statsMask";
+import { maskCount, maskName, maskScore } from "@/app/utils/statsMask";
+import { useFeatureFlags } from "@/app/hooks/useFeatureFlags";
 import { playerStreaks } from "@/app/utils/playerStreaks";
 
 import GoatEasterEgg from "@/app/components/GoatEasterEgg";
 
-const GOAT_PLAYER_ID = "7921e286-4140-4b94-9546-843b721b22ef";
-
 export default function PlayerDetailPage() {
     const { id } = useParams();
     const playerID = id as string
+    const { hiddenStats: statsHidden, goatEgg, goatPlayerId } = useFeatureFlags();
     const { playerCalc, goalsCalc, matchesPlayedCalc, winsCalc, drawsCalc, assistsCalc } = usePlayerCalculatedScore();
     const { matches , players} = usePlayerMatchData();
     const allData = playerMatchHistory(matches);
@@ -32,7 +32,7 @@ export default function PlayerDetailPage() {
     if (!playerCalc) return <div className="p-6 text-center">Loading...</div>;
 
     // Temporary easter egg for one player: no stats, just goats
-    if (playerID === GOAT_PLAYER_ID) {
+    if (goatEgg && goatPlayerId === playerID) {
         return (
             <div className="max-w-2xl mx-auto p-6">
                 <GoatEasterEgg name={playerCalc.name} />
@@ -41,7 +41,7 @@ export default function PlayerDetailPage() {
     }
 
     // Same keys as usePlayerStats, so the profile matches the (masked) leaderboards
-    const matchesPlayed = STATS_HIDDEN
+    const matchesPlayed = statsHidden
         ? Math.min(Math.max(maskCount(matchesPlayedCalc, `appearances:${playerID}`), 1), matches.length)
         : matchesPlayedCalc;
     const wins = Math.min(maskCount(winsCalc, `wins:${playerID}`), matchesPlayed);
@@ -77,7 +77,7 @@ export default function PlayerDetailPage() {
                 </div>
             </div>
             {/* Hidden with the match history: streaks would reveal the real results */}
-            {!STATS_HIDDEN && (
+            {!statsHidden && (
                 <div className="panel divide-y divide-line mb-6">
                     {[
                         { label: "🏆 Longest win streak", value: streaks.longestWinningStreak },
@@ -93,7 +93,7 @@ export default function PlayerDetailPage() {
                 </div>
             )}
             {/*<GoalProgress />*/}
-            {STATS_HIDDEN ? (
+            {statsHidden ? (
                 <p className="text-center text-gray-500 mt-6">🤫 Match history is hidden until the end of the season</p>
             ) : (
                 <PlayerMatchHistory playerId={playerCalc.id} history={allData} allMVPs={allMvps}/>
