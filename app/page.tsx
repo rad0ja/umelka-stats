@@ -2,18 +2,17 @@
 
 import Dashboard from "@/app/components/Dashborad";
 import {useSeason} from "@/app/context/SeasonContext";
-import SeasonPicker from "@/app/components/SeasonPicker";
 
 export default function HomePage() {
-    const { seasonId } = useSeason();
+    const { seasonId, loaded } = useSeason();
 
+    // The current season is picked automatically once the season list arrives
     if (!seasonId) {
         return (
-            <div className="flex flex-col items-center justify-center min-h-[70vh] gap-6 px-4">
-                <h1 className="font-display text-4xl font-extrabold italic text-center">Pick your season</h1>
-                <SeasonPicker />
+            <div className="p-10 text-center text-muted">
+                {loaded ? "Couldn't load the seasons. Try reloading the page." : "Loading the league…"}
             </div>
-        )
+        );
     }
 
   return (

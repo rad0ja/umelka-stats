@@ -40,7 +40,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${body.variable} ${display.variable} antialiased`}
+        className={`${body.variable} ${display.variable} antialiased pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0`}
       >
             <FlagsProvider>
                 <SeasonProvider>
