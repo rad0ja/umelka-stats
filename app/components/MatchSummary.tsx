@@ -5,7 +5,6 @@ import WinterScene from "@/app/components/WinterScene";
 import { getPlayerName } from "@/app/utils/playerHelpers";
 import RecentFormBadge from "@/app/components/RecentFormBadge";
 import { getRecentForm } from "@/app/utils/form-utils";
-import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
 import Link from "next/link";
 import { maskMatchCount } from "@/app/utils/statsMask";
 import BoardPhoto from "@/app/components/BoardPhoto";
@@ -14,10 +13,12 @@ import { useFeatureFlags } from "@/app/hooks/useFeatureFlags";
 type Props = {
     match: Match;
     players: Player[];
+    // The season's matches, already loaded by the caller: a fetch of our own would start
+    // empty and briefly show "Matchday 0" and blank form badges
+    matches: Match[];
 };
 
-export default function MatchSummary({ match, players }: Props) {
-    const { matches } = usePlayerMatchData();
+export default function MatchSummary({ match, players, matches }: Props) {
     const { winterTheme } = useFeatureFlags();
     const recentForm = getRecentForm(matches, players.map(p => p.id), 5);
     const matchday = matches.filter((m) => new Date(m.date).getTime() <= new Date(match.date).getTime()).length;

@@ -31,7 +31,7 @@ export default function Dashboard() {
             {flags.loaded && flags.hiddenStats && (
                 <p className="text-sm text-muted mb-4">🤫 Stats are scrambled until the last match of the season</p>
             )}
-            {lastMatch && <MatchSummary match={lastMatch} players={players}/>}
+            {lastMatch && <MatchSummary match={lastMatch} players={players} matches={matches}/>}
 
             <div className="panel flex flex-wrap items-center justify-between gap-3 p-4 mb-6">
                 <div>
