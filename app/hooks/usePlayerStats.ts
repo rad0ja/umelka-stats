@@ -8,6 +8,7 @@ export function usePlayerStats(matches: Match[]) {
     return useMemo(() => {
         let goals: Record<string, number> = {};
         let wins: Record<string, number> = {};
+        let losses: Record<string, number> = {};
         let appearances: Record<string, number> = {};
         let assists: Record<string, number> = {};
 
@@ -40,10 +41,21 @@ export function usePlayerStats(matches: Match[]) {
                 wins[playerId] = (wins[playerId] || 0) + 1;
                 allPlayersIds.add(playerId);
             });
+
+            // Count losses
+            let losingTeam: string[] = [];
+            if (match.score_a > match.score_b) losingTeam = match.team_b;
+            else if (match.score_b > match.score_a) losingTeam = match.team_a;
+
+            losingTeam.forEach((playerId) => {
+                losses[playerId] = (losses[playerId] || 0) + 1;
+                allPlayersIds.add(playerId);
+            });
         });
 
         allPlayersIds.forEach((playerId) => {
             if (!(playerId in wins)) wins[playerId] = 0;
+            if (!(playerId in losses)) losses[playerId] = 0;
             if (!(playerId in goals)) goals[playerId] = 0;
             if (!(playerId in assists)) assists[playerId] = 0;
         });
@@ -58,6 +70,10 @@ export function usePlayerStats(matches: Match[]) {
             wins = maskRecord(wins, 'wins');
             for (const id in wins) {
                 wins[id] = Math.min(wins[id], appearances[id] || 0);
+            }
+            losses = maskRecord(losses, 'losses');
+            for (const id in losses) {
+                losses[id] = Math.min(losses[id], appearances[id] || 0);
             }
         }
 
@@ -104,6 +120,7 @@ export function usePlayerStats(matches: Match[]) {
         return {
             goals,
             wins,
+            losses,
             appearances,
             getWinRatio,
             getGoalsPerGame,

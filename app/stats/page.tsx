@@ -4,6 +4,7 @@ import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
 import { usePlayerStats } from "@/app/hooks/usePlayerStats";
 import TopScorers from "@/app/components/TopScorers";
 import MostWins from "@/app/components/MostWins";
+import MostLosses from "@/app/components/MostLosses";
 import MatchesPlayed from "@/app/components/MatchesPlayed";
 import WinRatios from "@/app/components/WinRatios";
 import GoalsPerGame from "@/app/components/GoalsPerGame";
@@ -19,7 +20,7 @@ import Link from "next/link";
 
 export default function StatsFull() {
     const { players, matches, loading } = usePlayerMatchData();
-    const { goals, wins, appearances, assists} = usePlayerStats(matches);
+    const { goals, wins, losses, appearances, assists} = usePlayerStats(matches);
 
     if (loading) return <div className="text-center">Loading...</div>
 
@@ -68,6 +69,12 @@ export default function StatsFull() {
 
                 <MostWins
                     wins={wins}
+                    players={players}
+                    showAll={true}
+                />
+
+                <MostLosses
+                    losses={losses}
                     players={players}
                     showAll={true}
                 />
