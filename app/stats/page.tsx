@@ -4,6 +4,7 @@ import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
 import { usePlayerStats } from "@/app/hooks/usePlayerStats";
 import TopScorers from "@/app/components/TopScorers";
 import MostWins from "@/app/components/MostWins";
+import MostLosses from "@/app/components/MostLosses";
 import MatchesPlayed from "@/app/components/MatchesPlayed";
 import WinRatios from "@/app/components/WinRatios";
 import GoalsPerGame from "@/app/components/GoalsPerGame";
@@ -18,7 +19,7 @@ import { useFeatureFlags } from "@/app/hooks/useFeatureFlags";
 export default function StatsFull() {
     const flags = useFeatureFlags();
     const { players, matches, loading } = usePlayerMatchData();
-    const { goals, wins, appearances, assists} = usePlayerStats(matches);
+    const { goals, wins, losses, appearances, assists} = usePlayerStats(matches);
 
     if (loading) return <div className="p-10 text-center text-muted">Loading the tables…</div>
 
@@ -61,6 +62,12 @@ export default function StatsFull() {
 
                 <MostWins
                     wins={wins}
+                    players={players}
+                    showAll={true}
+                />
+
+                <MostLosses
+                    losses={losses}
                     players={players}
                     showAll={true}
                 />
