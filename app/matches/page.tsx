@@ -9,6 +9,7 @@ import { maskMatchCount } from "@/app/utils/statsMask";
 import BoardPhoto from "@/app/components/BoardPhoto";
 import { useCurrentUser } from "@/app/hooks/useCurrentUser";
 import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
+import SeasonPicker from "@/app/components/SeasonPicker";
 
 export default function MatchesPage() {
     const { players, matches, loading } = usePlayerMatchData();
@@ -19,7 +20,10 @@ export default function MatchesPage() {
 
     return (
         <div className="max-w-4xl mx-auto px-4 py-6">
-            <h1 className="font-display text-4xl font-extrabold italic mb-4">All matches</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h1 className="font-display text-4xl font-extrabold italic">All matches</h1>
+                <SeasonPicker />
+            </div>
             {matches
                 .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
                 .map((match) => (

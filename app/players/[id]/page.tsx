@@ -13,6 +13,7 @@ import { computeMostWinsLossesWith } from "@/app/utils/playerVsPlayer";
 import { maskCount, maskName, maskScore } from "@/app/utils/statsMask";
 import { useFeatureFlags } from "@/app/hooks/useFeatureFlags";
 import { playerStreaks } from "@/app/utils/playerStreaks";
+import SeasonPicker from "@/app/components/SeasonPicker";
 
 import GoatEasterEgg from "@/app/components/GoatEasterEgg";
 
@@ -49,6 +50,10 @@ export default function PlayerDetailPage() {
 
     return (
         <div className="max-w-2xl mx-auto p-6">
+            {/* Everything on the profile is for the selected season */}
+            <div className="flex justify-end mb-3">
+                <SeasonPicker />
+            </div>
             <PlayerCard
                     name={maskName(playerCalc.name)}
                     goals={maskCount(goalsCalc, `goals:${playerID}`)}

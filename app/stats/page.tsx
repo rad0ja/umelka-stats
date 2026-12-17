@@ -15,6 +15,7 @@ import TopAssist from "@/app/components/TopAssist";
 import CanadianPointsPerGame from "../components/CanadianPointsPerGame";
 import AssistsPerGame from "../components/AssistsPerGame";
 import { useFeatureFlags } from "@/app/hooks/useFeatureFlags";
+import SeasonPicker from "@/app/components/SeasonPicker";
 
 export default function StatsFull() {
     const flags = useFeatureFlags();
@@ -25,7 +26,10 @@ export default function StatsFull() {
 
     return (
         <div className="max-w-4xl mx-auto px-4 py-6">
-            <h1 className="font-display text-4xl font-extrabold italic mb-4">League tables</h1>
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h1 className="font-display text-4xl font-extrabold italic">League tables</h1>
+                <SeasonPicker />
+            </div>
             {flags.loaded && flags.hiddenStats && (
                 <p className="text-sm text-muted mb-4">🤫 Stats are scrambled until the last match of the season</p>
             )}
