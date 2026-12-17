@@ -3,13 +3,14 @@
 //
 // Link format (kept to characters an LLM can write without encoding tools):
 //   /add-match?date=2026-12-01&a=56d7386b:3:5,653c6fe7:4:1&b=f2434abe:6:1&note=Board+tally+15:18
-//   a / b  = Team A (Barevni) / Team B (Zeleni), comma-separated `ref:goals:assists`
+//   a / b  = team_a (Barevni) / team_b (Zeleni), see teamNames.ts, comma-separated `ref:goals:assists`
 //   ref    = the first 8+ characters of the player's id (a full uuid works too)
 //   date   = YYYY-MM-DD, optional (defaults to today)
 //   note   = optional, pre-fills the match comment
 // Pure functions only, so it can be tested without React or Supabase.
 
 import { Player } from "@/app/types";
+import { TEAM_NAMES } from "@/app/utils/teamNames";
 
 export type BoardDraft = {
     date: string;
@@ -86,8 +87,8 @@ export function parseBoardDraft(search: string, players: Player[]): BoardDraft |
         return team;
     };
 
-    const teamA = parseTeam(rawA, 'Team A');
-    const teamB = parseTeam(rawB, 'Team B');
+    const teamA = parseTeam(rawA, TEAM_NAMES.A);
+    const teamB = parseTeam(rawB, TEAM_NAMES.B);
 
     const rawDate = params.get('date');
     let date = localToday();

@@ -10,6 +10,7 @@ import { getPlayerName, MIN_MATCHES_FOR_RATIOS } from "@/app/utils/playerHelpers
 import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 import { computeSeasonSummary, MatchRecord, PlayerMatchRecord, PlayerRecord } from "@/app/utils/seasonSummary";
 import { Player } from "@/app/types";
+import { TEAM_EMOJI, TEAM_NAMES } from "@/app/utils/teamNames";
 
 const formatDate = (date: string) => new Date(date).toLocaleDateString();
 
@@ -74,7 +75,7 @@ function MatchAward({ title, record, format }: {
     const { match } = record;
     return (
         <AwardRow title={title} value={format(record.value)} detail={formatDate(match.date)}>
-            Barevni {match.score_a} : {match.score_b} Zeleni
+            {TEAM_NAMES.A} {match.score_a} : {match.score_b} {TEAM_NAMES.B}
         </AwardRow>
     );
 }
@@ -131,11 +132,11 @@ function SeasonSummaryContent() {
                 <StatCard emoji="🎩" title="Hat-tricks" value={overview.totalHatTricks} />
             </div>
 
-            <h2 className="text-xl font-semibold mb-4">🎨 Barevni vs 🟢 Zeleni</h2>
+            <h2 className="text-xl font-semibold mb-4">{TEAM_EMOJI.A} {TEAM_NAMES.A} vs {TEAM_EMOJI.B} {TEAM_NAMES.B}</h2>
             <div className="grid grid-cols-3 gap-4 mb-10">
-                <StatCard title="Barevni wins" value={overview.teamAWins} />
+                <StatCard title={`${TEAM_NAMES.A} wins`} value={overview.teamAWins} />
                 <StatCard title="Draws" value={overview.draws} />
-                <StatCard title="Zeleni wins" value={overview.teamBWins} />
+                <StatCard title={`${TEAM_NAMES.B} wins`} value={overview.teamBWins} />
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">

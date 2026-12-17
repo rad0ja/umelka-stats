@@ -1,6 +1,7 @@
 'use client';
 
 import {Match, Player} from "@/app/types";
+import { TEAM_NAMES } from "@/app/utils/teamNames";
 import WinterScene from "@/app/components/WinterScene";
 import { getPlayerName } from "@/app/utils/playerHelpers";
 import RecentFormBadge from "@/app/components/RecentFormBadge";
@@ -75,13 +76,13 @@ export default function MatchSummary({ match, players, matches }: Props) {
                     <span className="scoreboard-score order-first col-span-2 sm:col-span-1 sm:order-none sm:col-start-2 sm:row-start-1 font-display italic font-extrabold text-8xl leading-none tabular-nums">
                         {match.score_a}<span className="text-bib px-1">:</span>{match.score_b}
                     </span>
-                    <span className="font-display text-xl sm:text-2xl font-semibold text-center sm:text-right sm:col-start-1 sm:row-start-1">Team A</span>
-                    <span className="font-display text-xl sm:text-2xl font-semibold text-center sm:text-left sm:col-start-3 sm:row-start-1">Team B</span>
+                    <span className="font-display text-xl sm:text-2xl font-semibold text-center sm:text-right sm:col-start-1 sm:row-start-1">{TEAM_NAMES.A}</span>
+                    <span className="font-display text-xl sm:text-2xl font-semibold text-center sm:text-left sm:col-start-3 sm:row-start-1">{TEAM_NAMES.B}</span>
                 </div>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 p-4">
-                {renderTeam(match.team_a, "Team A")}
-                {renderTeam(match.team_b, "Team B")}
+                {renderTeam(match.team_a, TEAM_NAMES.A)}
+                {renderTeam(match.team_b, TEAM_NAMES.B)}
             </div>
             <div className="px-4 pb-4">
                 <BoardPhoto key={match.id} match={match} />

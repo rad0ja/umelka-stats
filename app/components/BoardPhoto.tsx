@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from "react";
+import { TEAM_NAMES } from "@/app/utils/teamNames";
 import { Dialog, DialogBackdrop, DialogPanel, DialogTitle } from '@headlessui/react';
 import { Match } from "@/app/types";
 import { boardPhotoUrl, removeBoardPhoto, uploadBoardPhoto } from "@/app/utils/boardPhoto";
@@ -108,7 +109,7 @@ function BoardPhotoViewer({ match, path, open, onClose }: { match: Match; path: 
                         <DialogTitle as="h3" className="text-left">
                             <span className="block text-sm text-gray-300">{new Date(match.date).toLocaleDateString()}</span>
                             <span className="text-xl font-bold">
-                                <span className="text-base">Team A</span> {match.score_a} : {match.score_b} <span className="text-base">Team B</span>
+                                <span className="text-base">{TEAM_NAMES.A}</span> {match.score_a} : {match.score_b} <span className="text-base">{TEAM_NAMES.B}</span>
                             </span>
                         </DialogTitle>
                         <button onClick={onClose} aria-label="Close" className="text-2xl leading-none px-2">✕</button>

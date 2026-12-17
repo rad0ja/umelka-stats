@@ -2,6 +2,7 @@
 'use client';
 
 import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
+import { TEAM_NAMES } from "@/app/utils/teamNames";
 import { getPlayerName } from "@/app/utils/playerHelpers";
 import Link from "next/link";
 import { maskMatchCount } from "@/app/utils/statsMask";
@@ -24,14 +25,14 @@ export default function MatchesPage() {
                 .map((match) => (
                     <div key={match.id} className="panel p-4 mb-4">
                         <div className="text-center mb-3 flex items-center justify-center gap-4">
-                            <span className="font-display text-lg font-semibold flex-1 text-right">Team A</span>
+                            <span className="font-display text-lg font-semibold flex-1 text-right">{TEAM_NAMES.A}</span>
                             <span className="num italic text-5xl leading-none">{match.score_a}<span className="text-pitch px-1">:</span>{match.score_b}</span>
-                            <span className="font-display text-lg font-semibold flex-1 text-left">Team B</span>
+                            <span className="font-display text-lg font-semibold flex-1 text-left">{TEAM_NAMES.B}</span>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                             {[match.team_a, match.team_b].map((team, i) => (
                                 <div key={i}>
-                                    <h3 className="font-semibold mb-2">{i === 0 ? 'Team A' : 'Team B'}</h3>
+                                    <h3 className="font-semibold mb-2">{i === 0 ? TEAM_NAMES.A : TEAM_NAMES.B}</h3>
                                     <ul className="text-sm space-y-1">
                                         {team.map((id: string) => (
                                             <li key={id} className="flex justify-between border-b py-1">

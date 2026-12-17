@@ -1,6 +1,7 @@
 
 import { useState } from 'react';
 import { Player } from "@/app/types";
+import { TEAM_EMOJI, TEAM_NAMES } from "@/app/utils/teamNames";
 
 type Props = {
     teamA: Player[];
@@ -39,7 +40,7 @@ export default function LiveGoalTracker({ teamA, teamB, initialGoals, initialAss
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {[{ label: 'Team Barevni', team: teamA }, { label: 'Team Zeleni', team: teamB }].map(({ label, team }) => (
+                {[{ label: TEAM_NAMES.A, team: teamA }, { label: TEAM_NAMES.B, team: teamB }].map(({ label, team }) => (
                     <div key={label}>
                         <h3 className="font-semibold mb-2">{label}</h3>
                         {team.map((p: Player) => (
@@ -77,7 +78,7 @@ export default function LiveGoalTracker({ teamA, teamB, initialGoals, initialAss
             </div>
 
             <div className="mt-4 text-center font-bold">
-                🟦 {totalA} : {totalB} 🟥
+                {TEAM_EMOJI.A} {totalA} : {totalB} {TEAM_EMOJI.B}
             </div>
 
             <button
