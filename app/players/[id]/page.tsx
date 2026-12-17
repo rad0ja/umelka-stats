@@ -50,9 +50,10 @@ export default function PlayerDetailPage() {
     const draws = Math.min(maskCount(drawsCalc, `draws:${playerID}`), matchesPlayed - wins);
 
     return (
-        <div className="max-w-2xl mx-auto p-6">
+        <div className="max-w-4xl mx-auto px-4 py-6">
             {/* Everything on the profile is for the selected season */}
-            <div className="flex justify-end mb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h1 className="font-display text-4xl font-extrabold italic">Profile</h1>
                 <SeasonPicker />
             </div>
             <PlayerCard

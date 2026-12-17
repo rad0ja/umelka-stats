@@ -31,7 +31,7 @@ export default function StatsFull() {
     return (
         <div className="max-w-4xl mx-auto px-4 py-6">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <h1 className="font-display text-4xl font-extrabold italic">League tables</h1>
+                <h1 className="font-display text-4xl font-extrabold italic">Stats</h1>
                 <SeasonPicker />
             </div>
             {flags.loaded && flags.hiddenStats && (
