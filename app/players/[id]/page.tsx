@@ -2,7 +2,8 @@
 'use client';
 
 import PlayerCard from '@/app/components/PlayerCard';
-import { getTrophy } from '@/app/utils/playerHelpers';
+import { assistsNotRecorded, getTrophy } from '@/app/utils/playerHelpers';
+import NoAssistsNote from '@/app/components/NoAssistsNote';
 import { usePlayerCalculatedScore } from "@/app/hooks/usePlayerCalculatedScore";
 import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
 import PlayerMatchHistory from "@/app/components/PlayerMatchHistory";
@@ -57,7 +58,7 @@ export default function PlayerDetailPage() {
             <PlayerCard
                     name={maskName(playerCalc.name)}
                     goals={maskCount(goalsCalc, `goals:${playerID}`)}
-                    assists={maskCount(assistsCalc, `assists:${playerID}`)}
+                    assists={assistsNotRecorded(matches) ? '–' : maskCount(assistsCalc, `assists:${playerID}`)}
                     wins={wins}
                     draws={draws}
                     matchesPlayed={matchesPlayed}
@@ -65,6 +66,7 @@ export default function PlayerDetailPage() {
                     score={maskScore(mvpScore, `mvp:${playerID}`).toFixed(1)}
                     trophy={getTrophy(0)} // optional
                 />
+            <NoAssistsNote matches={matches} className="mb-6" />
             <div className="panel divide-y divide-line mb-6">
                 <div className="flex items-center justify-between gap-4 p-4">
                     <div className="min-w-0">

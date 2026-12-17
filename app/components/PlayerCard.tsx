@@ -5,7 +5,7 @@ import StatCard from "@/app/components/StatCard";
 type Props = {
     name: string;
     goals: number;
-    assists: number;
+    assists: number | string; // "–" for seasons without recorded assists
     wins: number;
     matchesPlayed: number;
     trophy?: string;
