@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { PlayerMatchDetail } from "@/app/types";
+import { TEAM_NAMES } from "@/app/utils/teamNames";
 
 type TeamData = {
     teamA: string[];
@@ -116,7 +117,7 @@ export function MatchAccordion({ matches, playerId }: { matches: PlayerMatchDeta
                                     <p className="text-gray-500">Loading match info...</p>
                                 ) : (
                                     <>
-                                        {/* Team A */}
+                                        {/* Barevni (team_a) */}
                                         <div
                                             className={`p-2 rounded mb-2 ${
                                                 isDraw
@@ -128,7 +129,7 @@ export function MatchAccordion({ matches, playerId }: { matches: PlayerMatchDeta
                                                         : ""
                                             }`}
                                         >
-                                            <p className="mb-1 font-semibold">👥 Team A:</p>
+                                            <p className="mb-1 font-semibold">👥 {TEAM_NAMES.A}:</p>
                                             <ul className="list-disc ml-5">
                                                 {teamInfo?.teamA.map((name, idx) => (
                                                     <li
@@ -145,7 +146,7 @@ export function MatchAccordion({ matches, playerId }: { matches: PlayerMatchDeta
                                             </ul>
                                         </div>
 
-                                        {/* Team B */}
+                                        {/* Zeleni (team_b) */}
                                         <div
                                             className={`p-2 rounded mb-2 ${
                                                 isDraw
@@ -157,7 +158,7 @@ export function MatchAccordion({ matches, playerId }: { matches: PlayerMatchDeta
                                                         : ""
                                             }`}
                                         >
-                                            <p className="mb-1 font-semibold">👥 Team B:</p>
+                                            <p className="mb-1 font-semibold">👥 {TEAM_NAMES.B}:</p>
                                             <ul className="list-disc ml-5">
                                                 {teamInfo?.teamB.map((name, idx) => (
                                                     <li

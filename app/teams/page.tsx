@@ -9,6 +9,7 @@ import { buildTeamModel, SUGGESTED_TEAMS_KEY } from '@/app/utils/teamSuggestion'
 import { useSeason } from '@/app/context/SeasonContext';
 import SeasonPicker from '@/app/components/SeasonPicker';
 import RecentFormBadge from '@/app/components/RecentFormBadge';
+import { otherSide, teamName } from '@/app/utils/teamNames';
 import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 
 const ATTENDING_KEY = 'teams.attending';
@@ -147,12 +148,12 @@ export default function TeamsPage() {
     const renderTeam = (side: 'A' | 'B') => {
         if (!teams || !current) return null;
         const ids = side === 'A' ? teams.teamA : teams.teamB;
-        const accent = side === 'A' ? 'border-blue-500' : 'border-red-500';
+        const accent = side === 'A' ? 'border-bib' : 'border-pitch';
         const chance = side === 'A' ? current.winChanceA : 1 - current.winChanceA;
         return (
             <div className={`bg-white dark:bg-gray-800 rounded-lg shadow border-t-4 ${accent} p-4`}>
                 <div className="flex justify-between items-baseline mb-3">
-                    <h3 className="text-lg font-bold">Team {side} <span className="text-sm font-normal text-gray-500">({ids.length})</span></h3>
+                    <h3 className="text-lg font-bold">{teamName(side)} <span className="text-sm font-normal text-gray-500">({ids.length})</span></h3>
                     <span className="text-sm text-gray-600 dark:text-gray-300">{Math.round(chance * 100)} %</span>
                 </div>
                 <ul className="space-y-1">
@@ -163,7 +164,7 @@ export default function TeamsPage() {
                             <li key={id} className="flex items-center gap-2">
                                 <button
                                     onClick={() => toggleLock(id)}
-                                    title={locked ? 'Unlock' : `Keep in Team ${side} when re-suggesting`}
+                                    title={locked ? 'Unlock' : `Keep in ${teamName(side)} when re-suggesting`}
                                     className={`w-7 text-center ${locked ? '' : 'opacity-30 hover:opacity-70'}`}
                                 >
                                     {locked ? '🔒' : '🔓'}
@@ -171,7 +172,7 @@ export default function TeamsPage() {
                                 <button
                                     onClick={() => movePlayer(id)}
                                     disabled={locked}
-                                    title={locked ? 'Locked' : `Move to Team ${side === 'A' ? 'B' : 'A'}`}
+                                    title={locked ? 'Locked' : `Move to ${teamName(otherSide(side))}`}
                                     className="flex-1 flex items-center justify-between gap-2 text-left px-2 py-1 rounded hover:bg-gray-100 dark:hover:bg-gray-700 disabled:hover:bg-transparent"
                                 >
                                     <span className="font-medium">{nameOf(id)}</span>

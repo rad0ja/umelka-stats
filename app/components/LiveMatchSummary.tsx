@@ -4,6 +4,7 @@ import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import { uploadBoardPhoto } from "@/app/utils/boardPhoto";
 import { formatMatchDate, localToday } from "@/app/utils/boardDraft";
+import { TEAM_EMOJI, TEAM_NAMES } from "@/app/utils/teamNames";
 
 export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, date, initialComments = '', onDone }: any) {
     // A board draft carries the match date; otherwise the match is dated the day it's saved
@@ -83,7 +84,7 @@ export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, da
             <div className="p-4">
                 <div role="status" className="mb-4 p-4 rounded border border-green-600 bg-green-50 text-green-800 dark:bg-green-950 dark:text-green-200">
                     <p className="font-bold text-lg">✅ Match saved successfully!</p>
-                    <p className="text-sm mt-1">Final score: 🟦 {totalA} : {totalB} 🟥</p>
+                    <p className="text-sm mt-1">Final score: {TEAM_EMOJI.A} {totalA} : {totalB} {TEAM_EMOJI.B}</p>
                 </div>
                 {photoStatus === 'uploading' && (
                     <p role="status" className="mb-4 text-sm">⏳ Uploading board photo...</p>
@@ -115,13 +116,13 @@ export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, da
             <h2 className="font-bold text-xl mb-2">📊 Match Summary</h2>
             <p className="mb-2">📅 {formatMatchDate(matchDate)}</p>
             <div className="mb-4">
-                <p>🟦 Team A: {totalA}</p>
-                <p>🟥 Team B: {totalB}</p>
+                <p>{TEAM_EMOJI.A} {TEAM_NAMES.A}: {totalA}</p>
+                <p>{TEAM_EMOJI.B} {TEAM_NAMES.B}: {totalB}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4 mb-4">
                 <div>
-                    <h3 className="font-semibold mb-2">⚽ Team A scorers</h3>
+                    <h3 className="font-semibold mb-2">⚽ {TEAM_NAMES.A} scorers</h3>
                     {scorersA.length > 0 ? (
                         <ul className="list-disc pl-5 space-y-1">
                             {scorersA.map((p: any) => (
@@ -135,7 +136,7 @@ export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, da
                     )}
                 </div>
                 <div>
-                    <h3 className="font-semibold mb-2">⚽ Team B scorers</h3>
+                    <h3 className="font-semibold mb-2">⚽ {TEAM_NAMES.B} scorers</h3>
                     {scorersB.length > 0 ? (
                         <ul className="list-disc pl-5 space-y-1">
                             {scorersB.map((p: any) => (

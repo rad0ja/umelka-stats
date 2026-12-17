@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { SUGGESTED_TEAMS_KEY } from '@/app/utils/teamSuggestion';
 import { BoardDraft, formatMatchDate } from '@/app/utils/boardDraft';
+import { TEAM_NAMES } from "@/app/utils/teamNames";
 
 type Player = { id: string; name: string };
 
@@ -62,7 +63,7 @@ export default function LiveMatchSetup({ players, draft, onStart }: Props) {
 
             <div className="grid grid-cols-2 gap-4">
                 <div>
-                    <h3 className="font-semibold mb-1">Team A</h3>
+                    <h3 className="font-semibold mb-1">{TEAM_NAMES.A}</h3>
                     {players.map(p => (
                         <button
                             key={p.id}
@@ -75,7 +76,7 @@ export default function LiveMatchSetup({ players, draft, onStart }: Props) {
                 </div>
 
                 <div>
-                    <h3 className="font-semibold mb-1">Team B</h3>
+                    <h3 className="font-semibold mb-1">{TEAM_NAMES.B}</h3>
                     {players.map(p => (
                         <button
                             key={p.id}
