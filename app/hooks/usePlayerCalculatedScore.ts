@@ -20,6 +20,8 @@ export function usePlayerCalculatedScore() {
     const [goalTarget, setGoalTarget] = useState(30);
 
     useEffect(() => {
+        // Wait for a season, or the query below goes out as season_id=null and fails (400)
+        if (!seasonId) return;
         console.log("🔍 Fetching usePlayer");
         const fetchPlayerData = async () => {
             const { data: playersData } = await supabase.from('players').select('*');
