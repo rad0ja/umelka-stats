@@ -23,7 +23,7 @@ A photo of the **Board** taken at the end of a **Match**, attached to that match
 _Avoid_: Match image, picture, attachment
 
 **Board draft**:
-A **Match** read off a **Board photo** by Claude (teams, goals, assists, date) and handed over as a link that opens the add-match flow pre-filled. Not saved until a logged-in person reviews it and saves it in the app.
+A **Match** read off a **Board photo** by Claude (teams, goals, assists, date) that opens the add-match flow pre-filled. Usually made in the app itself from a photo picked on the phone; the older way is a link from the `board-draft` skill in claude.ai. Not saved until a logged-in person reviews it and saves it in the app.
 _Avoid_: Prefill, parsed match, import
 
 ### Seasons
@@ -52,7 +52,13 @@ _Avoid_: Stats, analytics, usage stats (in this app "stats" always means footbal
 - A **Match** has at most one **Board photo**; taking a new one replaces the old
 - A **Board photo** belongs to exactly one **Match**
 - A **Match**'s score is always the sum of its players' goals; when the **Board**'s team tally disagrees, the player rows win and the tally is noted in the **Match** comment
-- A **Board draft** never saves a **Match** by itself; the **Board photo** is attached in the app when the draft is saved
+- A **Board draft** never saves a **Match** by itself; one tap on Save by a logged-in person is the only check before the group sees it
+- A **Board draft** made in the app already carries its **Board photo**, which is uploaded when the draft is saved; a draft from a claude.ai link gets its photo attached by hand
+- Everyone who plays in a **Match** is a player in the app, guests and newcomers included; there are no untracked players, so every name on the **Board** maps to a player
+- A **Match**'s date is the day it was played; a **Board draft** takes it from when the **Board photo** was taken, or today if the photo doesn't say
+- Two **Matches** on the same date are allowed but unusual, so a **Board draft** for a date that already has one warns instead of refusing
+- When Claude is unsure about part of a **Board** read (a smudged tally, a name that could be two players), the **Board draft** shows the doubt next to that row for the person saving it; it never guesses silently
+- Who takes the jerseys home isn't on the **Board**, so it is always chosen by hand when the **Match** is saved
 - A player can have several **Nicknames** (spellings vary with whoever holds the chalk); a **Nickname** belongs to exactly one player, ignoring case and accents
 - A **Board photo** is optional: it can be attached when the **Match** is saved or any time later
 - **Hidden stats**, the winter theme and the goat easter egg are each one **Feature flag**; the winter theme is a single flag covering every winter visual

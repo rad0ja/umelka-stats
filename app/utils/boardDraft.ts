@@ -1,5 +1,6 @@
-// Board draft: a match read off a board photo (by the board-draft Claude skill) and handed over
-// as a link that opens /add-match pre-filled. Nothing is saved until someone reviews it in the app.
+// Board draft link: a match read off a board photo by the board-draft Claude skill (claude.ai) and handed
+// over as a link that opens the review screen on /add-match. Nothing is saved until someone reviews it in the app.
+// Board photos read inside the app don't use links: see boardRead.ts.
 //
 // Link format (kept to characters an LLM can write without encoding tools):
 //   /add-match?date=2026-12-01&a=56d7386b:3:5,653c6fe7:4:1&b=f2434abe:6:1&note=Board+tally+15:18
@@ -68,8 +69,8 @@ export function parseBoardDraft(search: string, players: Player[]): BoardDraft |
             const matches = key.length >= 8 ? players.filter((p) => p.id.toLowerCase().startsWith(key)) : [];
             if (matches.length !== 1) {
                 problems.push(matches.length === 0
-                    ? `${label}: no player with id ${ref} — add them in setup.`
-                    : `${label}: id ${ref} matches several players — pick the right one in setup.`);
+                    ? `${label}: no player with id ${ref} — add them below.`
+                    : `${label}: id ${ref} matches several players — pick the right one below.`);
                 continue;
             }
             const player = matches[0];
@@ -98,12 +99,6 @@ export function parseBoardDraft(search: string, players: Player[]): BoardDraft |
     }
 
     return { date, teamA, teamB, goals, assists, comments: params.get('note') ?? '', problems };
-}
-
-/** Keep only the counts of players who are still on a team (setup can remove players). */
-export function countsForTeams(counts: Record<string, number>, teams: Player[][]): Record<string, number> {
-    const ids = new Set(teams.flat().map((p) => p.id));
-    return Object.fromEntries(Object.entries(counts).filter(([id]) => ids.has(id)));
 }
 
 /** "Tue 1. 12. 2026" style label for a YYYY-MM-DD date. */
