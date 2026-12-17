@@ -6,6 +6,7 @@ import { useSeason } from "@/app/context/SeasonContext";
 import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
 import SeasonPicker, { getSeasonName } from "@/app/components/SeasonPicker";
 import StatCard from "@/app/components/StatCard";
+import NoAssistsNote from "@/app/components/NoAssistsNote";
 import { getPlayerName, MIN_MATCHES_FOR_RATIOS } from "@/app/utils/playerHelpers";
 import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 import { computeSeasonSummary, MatchRecord, PlayerMatchRecord, PlayerRecord } from "@/app/utils/seasonSummary";
@@ -119,6 +120,7 @@ function SeasonSummaryContent() {
             <p className="text-center text-sm text-gray-500 mb-6">
                 {formatDate(overview.firstDate!)} – {formatDate(overview.lastDate!)}
             </p>
+            <NoAssistsNote matches={matches} className="mb-6" />
 
             <h2 className="text-xl font-semibold mb-4">📊 Season in Numbers</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-10">

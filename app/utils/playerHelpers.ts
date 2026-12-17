@@ -19,6 +19,13 @@ export const getLastMatch = (matches: Match[]): Match | null => {
     )[0];
 }
 
+// Older seasons (Umelka 2025, Salovka 2025/26) were recorded without assists at all.
+// Decided from the data rather than season ids, so it needs no upkeep. A season whose
+// first match had no assists counts as "not recorded" until one shows up.
+export const assistsNotRecorded = (matches: Pick<Match, 'assists'>[]): boolean =>
+    matches.length > 0 &&
+    !matches.some((m) => Object.values(m.assists ?? {}).some((n) => Number(n) > 0));
+
 // Per-game / ratio stats only include players with more than this many matches,
 // so e.g. a single won match doesn't put someone on top with a 100% win ratio.
 export const MIN_MATCHES_FOR_RATIOS = 5;

@@ -16,11 +16,15 @@ import CanadianPointsPerGame from "../components/CanadianPointsPerGame";
 import AssistsPerGame from "../components/AssistsPerGame";
 import { useFeatureFlags } from "@/app/hooks/useFeatureFlags";
 import SeasonPicker from "@/app/components/SeasonPicker";
+import NoAssistsNote from "@/app/components/NoAssistsNote";
+import { assistsNotRecorded } from "@/app/utils/playerHelpers";
 
 export default function StatsFull() {
     const flags = useFeatureFlags();
     const { players, matches, loading } = usePlayerMatchData();
     const { goals, wins, losses, appearances, assists} = usePlayerStats(matches);
+    // Older seasons have no assists at all: their assist tables would only rank zeros
+    const showAssistTables = !assistsNotRecorded(matches);
 
     if (loading) return <div className="p-10 text-center text-muted">Loading the tables…</div>
 
@@ -33,6 +37,7 @@ export default function StatsFull() {
             {flags.loaded && flags.hiddenStats && (
                 <p className="text-sm text-muted mb-4">🤫 Stats are scrambled until the last match of the season</p>
             )}
+            <NoAssistsNote matches={matches} />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 <MVPScore />
@@ -43,11 +48,13 @@ export default function StatsFull() {
                     showAll={true}
                 />
 
-                <TopAssist
-                    assists={assists}
-                    players={players}
-                    showAll={true}
-                />
+                {showAssistTables && (
+                    <TopAssist
+                        assists={assists}
+                        players={players}
+                        showAll={true}
+                    />
+                )}
 
                 <CanadianPoints
                     players={players}
@@ -94,11 +101,13 @@ export default function StatsFull() {
                     goals={goals}
                 />
 
-                <AssistsPerGame
-                    appearances={appearances}
-                    players={players}
-                    assists={assists}
-                />
+                {showAssistTables && (
+                    <AssistsPerGame
+                        appearances={appearances}
+                        players={players}
+                        assists={assists}
+                    />
+                )}
             </div>
         </div>
     );
