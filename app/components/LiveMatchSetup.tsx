@@ -2,31 +2,23 @@
 
 import React, { useEffect, useState } from 'react';
 import { SUGGESTED_TEAMS_KEY } from '@/app/utils/teamSuggestion';
-import { BoardDraft, formatMatchDate } from '@/app/utils/boardDraft';
 import { TEAM_NAMES } from "@/app/utils/teamNames";
 
 type Player = { id: string; name: string };
 
 type Props = {
     players: Player[]; // must be serializable data only (no functions)
-    draft?: BoardDraft | null; // from a board draft link; takes precedence over suggested teams
     onStart: (teams: { teamA: Player[]; teamB: Player[] }) => void;
 };
 
-export default function LiveMatchSetup({ players, draft, onStart }: Props) {
+export default function LiveMatchSetup({ players, onStart }: Props) {
     const [teamA, setTeamA] = useState<Player[]>([]);
     const [teamB, setTeamB] = useState<Player[]>([]);
     const [prefilled, setPrefilled] = useState(false);
 
-    useEffect(() => {
-        if (!draft) return;
-        setTeamA(draft.teamA);
-        setTeamB(draft.teamB);
-    }, [draft]);
-
     // Teams picked on /teams ("Use these teams") arrive via sessionStorage; apply them once players load
     useEffect(() => {
-        if (players.length === 0 || draft) return;
+        if (players.length === 0) return;
         const raw = sessionStorage.getItem(SUGGESTED_TEAMS_KEY);
         if (!raw) return;
         sessionStorage.removeItem(SUGGESTED_TEAMS_KEY);
@@ -37,7 +29,7 @@ export default function LiveMatchSetup({ players, draft, onStart }: Props) {
             setTeamB(pick(b));
             setPrefilled(true);
         } catch { /* ignore a corrupted value */ }
-    }, [players, draft]);
+    }, [players]);
 
     const toggle = (setter: React.Dispatch<React.SetStateAction<Player[]>>, p: Player) => {
         setter(prev => (prev.find(x => x.id === p.id) ? prev.filter(x => x.id !== p.id) : [...prev, p]));
@@ -46,18 +38,7 @@ export default function LiveMatchSetup({ players, draft, onStart }: Props) {
     return (
         <div className="p-4">
             <h2 className="font-bold text-xl mb-2">⚽ Select Players</h2>
-            {draft && (
-                <div role="status" className="mb-3 p-3 rounded border border-pitch bg-surface-2 text-sm">
-                    <p className="font-semibold">📸 Pre-filled from the board photo — {formatMatchDate(draft.date)}</p>
-                    <p className="text-muted mt-1">Check the teams, then the goals and assists on the next screen.</p>
-                    {draft.problems.length > 0 && (
-                        <ul className="mt-2 list-disc pl-5 text-red-700 dark:text-red-300">
-                            {draft.problems.map((problem) => <li key={problem}>{problem}</li>)}
-                        </ul>
-                    )}
-                </div>
-            )}
-            {prefilled && !draft && (
+            {prefilled && (
                 <p className="text-sm text-muted mb-2">Teams pre-filled from the suggestion. You can still change them.</p>
             )}
 

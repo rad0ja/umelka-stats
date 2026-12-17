@@ -11,7 +11,7 @@ export const boardPhotoUrl = (path: string) =>
 
 // Re-encode to a JPEG with the longest side at most MAX_SIDE px. Drawing through a canvas also drops
 // EXIF metadata (GPS etc.); browsers apply the EXIF orientation when drawing, so the result stays upright.
-async function shrinkPhoto(file: File): Promise<Blob> {
+export async function shrinkPhoto(file: File): Promise<Blob> {
     const url = URL.createObjectURL(file);
     try {
         const img = new Image();
