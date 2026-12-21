@@ -5,16 +5,21 @@ import { supabase } from "@/lib/supabase";
 import { uploadBoardPhoto } from "@/app/utils/boardPhoto";
 import { formatMatchDate, localToday } from "@/app/utils/boardDraft";
 import { TEAM_EMOJI, TEAM_NAMES } from "@/app/utils/teamNames";
+import { seasonForDate, useSeason } from "@/app/context/SeasonContext";
 
-export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, date, initialComments = '', onDone }: any) {
+export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, date, initialComments = '', initialPhoto = null, onDone }: any) {
     // A board draft carries the match date; otherwise the match is dated the day it's saved
     const [matchDate] = useState<string>(() => date || localToday());
+    // The match is filed into the season its date falls in, not the one picked in the season selector
+    const { seasons, loaded: seasonsLoaded } = useSeason();
+    const matchSeason = seasonForDate(seasons, matchDate);
     const [comments, setComments] = useState(initialComments);
     const [jerseyPlayerId, setJerseyPlayerId] = useState('');
     const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
     const [saveError, setSaveError] = useState('');
     // Board photo: picked here, uploaded only after the match row exists (it's stored under the match id)
-    const [photo, setPhoto] = useState<File | null>(null);
+    // A board photo whose read failed arrives already picked ("Enter by hand")
+    const [photo, setPhoto] = useState<File | null>(initialPhoto);
     const [photoPreview, setPhotoPreview] = useState('');
     const [photoStatus, setPhotoStatus] = useState<'idle' | 'uploading' | 'done' | 'error'>('idle');
     const [photoError, setPhotoError] = useState('');
@@ -53,6 +58,15 @@ export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, da
 
     const submitMatch = async () => {
         if (saveStatus === 'saving' || saveStatus === 'success') return;
+        if (!matchSeason) {
+            setSaveError(!seasonsLoaded
+                ? 'The season list is still loading. Wait a moment and try again.'
+                : seasons.length === 0
+                    ? "The season list couldn't be loaded, so the match can't be filed into a season. Reload the page and try again."
+                    : `No season covers ${formatMatchDate(matchDate)}. Add or extend a season in the seasons table first.`);
+            setSaveStatus('error');
+            return;
+        }
         setSaveStatus('saving');
         setSaveError('');
         const { data, error } = await supabase.from('matches').insert({
@@ -64,7 +78,7 @@ export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, da
             comments,
             assists,
             date: matchDate,
-            season_id: 10,
+            season_id: Number(matchSeason.id),
             jersey_player_id: jerseyPlayerId || null
         }).select('id').single();
         if (error) {
@@ -114,7 +128,7 @@ export default function LiveMatchSummary({ teamA, teamB, goals, assists = {}, da
     return (
         <div className="p-4">
             <h2 className="font-bold text-xl mb-2">📊 Match Summary</h2>
-            <p className="mb-2">📅 {formatMatchDate(matchDate)}</p>
+            <p className="mb-2">📅 {formatMatchDate(matchDate)}{matchSeason && <> · 🗓️ {matchSeason.name}</>}</p>
             <div className="mb-4">
                 <p>{TEAM_EMOJI.A} {TEAM_NAMES.A}: {totalA}</p>
                 <p>{TEAM_EMOJI.B} {TEAM_NAMES.B}: {totalB}</p>
