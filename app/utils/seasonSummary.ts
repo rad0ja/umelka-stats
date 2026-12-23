@@ -22,6 +22,11 @@ export type PlayerRecord = {
     value: number;
 };
 
+export type PairRecord = {
+    pairs: string[][];
+    value: number;
+};
+
 export type MatchRecord = {
     match: Match;
     value: number;
@@ -40,6 +45,23 @@ function topPlayers(record: Record<string, number>): PlayerRecord | null {
     if (value <= 0) return null;
     return {
         playerIds: Object.keys(record).filter((id) => record[id] === value),
+        value,
+    };
+}
+
+const pairKey = (a: string, b: string) => [a, b].sort().join("|");
+
+// Every pair of teammates, key sorted so A|B === B|A
+const teammatePairs = (team: string[]) =>
+    team.flatMap((a, i) => team.slice(i + 1).map((b) => pairKey(a, b)));
+
+// Pairs tied for the highest (or lowest) value; null for no pairs
+function pickPairs(record: Record<string, number>, lowest = false): PairRecord | null {
+    const values = Object.values(record);
+    if (!values.length) return null;
+    const value = lowest ? Math.min(...values) : Math.max(...values);
+    return {
+        pairs: Object.keys(record).filter((key) => record[key] === value).map((key) => key.split("|")),
         value,
     };
 }
@@ -87,21 +109,16 @@ export function computeSeasonSummary(matches: Match[], players: Player[]) {
     const hatTricks: Record<string, number> = {};
     const goalsInDefeat: Record<string, number> = {};
     const duoWins: Record<string, number> = {};
+    const duoMatches: Record<string, number> = {};
 
     let totalGoals = 0;
     let totalAssists = 0;
-    let teamAWins = 0;
-    let teamBWins = 0;
-    let drawCount = 0;
     let oneGoalGames = 0;
 
     for (const match of sorted) {
         totalGoals += match.score_a + match.score_b;
         totalAssists += Object.values(match.assists || {}).reduce((sum, n) => sum + n, 0);
 
-        if (match.score_a > match.score_b) teamAWins++;
-        else if (match.score_b > match.score_a) teamBWins++;
-        else drawCount++;
         if (Math.abs(match.score_a - match.score_b) === 1) oneGoalGames++;
 
         for (const [playerId, count] of Object.entries(match.goals || {})) {
@@ -124,13 +141,9 @@ export function computeSeasonSummary(matches: Match[], players: Player[]) {
                 else increment(goalsInDefeat, playerId, match.goals?.[playerId] || 0);
             }
 
-            if (own > opp) {
-                // Every pair of teammates on the winning side, key sorted so A|B === B|A
-                for (let i = 0; i < team.length; i++) {
-                    for (let j = i + 1; j < team.length; j++) {
-                        increment(duoWins, [team[i], team[j]].sort().join("|"));
-                    }
-                }
+            for (const key of teammatePairs(team)) {
+                increment(duoMatches, key);
+                if (own > opp) increment(duoWins, key);
             }
         }
     }
@@ -159,10 +172,15 @@ export function computeSeasonSummary(matches: Match[], players: Player[]) {
         droughts[playerId] = streaks.longestNonScoringStreak;
     }
 
-    const topDuo = topPlayers(duoWins);
-    const duos = topDuo
-        ? { pairs: topDuo.playerIds.map((key) => key.split("|")), value: topDuo.value }
-        : null;
+    // "Least together" only compares regulars (including pairs never on the same team),
+    // otherwise it would be a long list of one-off guests
+    const regularMatches: Record<string, number> = {};
+    const regulars = getQualifiedPlayerIds(appearances);
+    for (const key of teammatePairs(regulars)) {
+        regularMatches[key] = duoMatches[key] || 0;
+    }
+    const mostTogether = pickPairs(duoMatches);
+    const leastTogether = pickPairs(regularMatches, true);
 
     const mvps = getAllMVPs(players, sorted).filter((p) => p.mvpScore > 0);
     const topMvp = mvps.length ? Math.max(...mvps.map((p) => p.mvpScore)) : 0;
@@ -181,9 +199,6 @@ export function computeSeasonSummary(matches: Match[], players: Player[]) {
             playersUsed: Object.keys(appearances).length,
             firstDate: sorted[0]?.date ?? null,
             lastDate: sorted[sorted.length - 1]?.date ?? null,
-            teamAWins,
-            teamBWins,
-            draws: drawCount,
             oneGoalGames,
             totalHatTricks: Object.values(hatTricks).reduce((sum, n) => sum + n, 0),
         },
@@ -205,12 +220,19 @@ export function computeSeasonSummary(matches: Match[], players: Player[]) {
             bestWinRatio: topPlayers(winRatios),
             hatTrickKing: topPlayers(hatTricks),
         },
+        pairRecords: {
+            mostTogether,
+            // Same number as the top pair means there is nothing to compare yet
+            leastTogether: leastTogether && leastTogether.value < (mostTogether?.value ?? 0) ? leastTogether : null,
+        },
+        // Cross table of the regulars: matches in the same team, keyed by the sorted "idA|idB"
+        pairTable: { playerIds: regulars, together: regularMatches },
         funAwards: {
             longestWinStreak: topPlayers(winStreaks),
             longestScoringStreak: topPlayers(scoringStreaks),
             longestLosingStreak: topPlayers(lossStreaks),
             longestDrought: topPlayers(droughts),
-            dynamicDuo: duos,
+            dynamicDuo: pickPairs(duoWins),
             heroInDefeat: topPlayers(goalsInDefeat),
             mrDraw: topPlayers(draws),
         },
