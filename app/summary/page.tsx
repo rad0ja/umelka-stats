@@ -2,16 +2,14 @@
 
 import { useMemo } from "react";
 import Link from "next/link";
-import { useSeason } from "@/app/context/SeasonContext";
 import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
-import SeasonPicker, { getSeasonName } from "@/app/components/SeasonPicker";
+import SeasonSummaryShell from "@/app/components/SeasonSummaryShell";
 import StatCard from "@/app/components/StatCard";
 import NoAssistsNote from "@/app/components/NoAssistsNote";
 import { getPlayerName, MIN_MATCHES_FOR_RATIOS } from "@/app/utils/playerHelpers";
-import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
-import { computeSeasonSummary, MatchRecord, PlayerMatchRecord, PlayerRecord } from "@/app/utils/seasonSummary";
+import { computeSeasonSummary, MatchRecord, PairRecord, PlayerMatchRecord, PlayerRecord } from "@/app/utils/seasonSummary";
 import { Player } from "@/app/types";
-import { TEAM_EMOJI, TEAM_NAMES } from "@/app/utils/teamNames";
+import { TEAM_NAMES } from "@/app/utils/teamNames";
 
 const formatDate = (date: string) => new Date(date).toLocaleDateString();
 
@@ -67,6 +65,29 @@ function PlayerAward({ title, record, players, format }: {
     );
 }
 
+// Shows the first few tied pairs and counts the rest
+function PairAward({ title, record, players, format }: {
+    title: string;
+    record: PairRecord | null;
+    players: Player[];
+    format: (value: number) => string;
+}) {
+    if (!record) return null;
+    const hidden = record.pairs.length - MAX_TIED_WINNERS;
+    return (
+        <AwardRow title={title} value={format(record.value)}>
+            {record.pairs.slice(0, MAX_TIED_WINNERS).map((pair, i) => (
+                <span key={pair.join('|')}>
+                    {i > 0 && " · "}
+                    <PlayerLinks ids={[pair[0]]} players={players} /> &{" "}
+                    <PlayerLinks ids={[pair[1]]} players={players} />
+                </span>
+            ))}
+            {hidden > 0 && <span className="text-xs text-gray-500"> +{plural(hidden, 'more pair')}</span>}
+        </AwardRow>
+    );
+}
+
 function MatchAward({ title, record, format }: {
     title: string;
     record: MatchRecord | null;
@@ -113,7 +134,7 @@ function SeasonSummaryContent() {
         return <p className="text-center text-gray-500">No matches played in this season yet.</p>
     }
 
-    const { overview, matchRecords, awards, funAwards } = summary;
+    const { overview, matchRecords, awards, pairRecords, funAwards } = summary;
 
     return (
         <>
@@ -134,12 +155,19 @@ function SeasonSummaryContent() {
                 <StatCard emoji="🎩" title="Hat-tricks" value={overview.totalHatTricks} />
             </div>
 
-            <h2 className="text-xl font-semibold mb-4">{TEAM_EMOJI.A} {TEAM_NAMES.A} vs {TEAM_EMOJI.B} {TEAM_NAMES.B}</h2>
-            <div className="grid grid-cols-3 gap-4 mb-10">
-                <StatCard title={`${TEAM_NAMES.A} wins`} value={overview.teamAWins} />
-                <StatCard title="Draws" value={overview.draws} />
-                <StatCard title={`${TEAM_NAMES.B} wins`} value={overview.teamBWins} />
-            </div>
+            <h2 className="text-xl font-semibold mb-2">👯 Pairs</h2>
+            <ul className="mb-10">
+                <PairAward title="🧲 Most matches in the same team" record={pairRecords.mostTogether}
+                           players={players} format={(v) => plural(v, 'match', 'matches')} />
+                <PairAward title={`↔️ Fewest matches in the same team (players with ${MIN_MATCHES_FOR_RATIOS + 1}+ matches)`}
+                           record={pairRecords.leastTogether} players={players}
+                           format={(v) => plural(v, 'match', 'matches')} />
+                <li className="pt-2">
+                    <Link href="/summary/pairs" className="text-sm hover:underline text-blue-800 dark:text-blue-400">
+                        📋 Full pairs table →
+                    </Link>
+                </li>
+            </ul>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div>
@@ -192,15 +220,8 @@ function SeasonSummaryContent() {
                         <PlayerAward title="🥶 Longest goal drought" record={funAwards.longestDrought} players={players}
                                      format={(v) => plural(v, 'match', 'matches')} />
                         {funAwards.dynamicDuo && funAwards.dynamicDuo.pairs.length <= MAX_TIED_WINNERS && (
-                            <AwardRow title="🤝 Dynamic Duo (most wins together)" value={plural(funAwards.dynamicDuo.value, 'win')}>
-                                {funAwards.dynamicDuo.pairs.map((pair, i) => (
-                                    <span key={pair.join('|')}>
-                                        {i > 0 && " · "}
-                                        <PlayerLinks ids={[pair[0]]} players={players} /> &{" "}
-                                        <PlayerLinks ids={[pair[1]]} players={players} />
-                                    </span>
-                                ))}
-                            </AwardRow>
+                            <PairAward title="🤝 Dynamic Duo (most wins together)" record={funAwards.dynamicDuo}
+                                       players={players} format={(v) => plural(v, 'win')} />
                         )}
                         <PlayerAward title="😤 Hero in Defeat (goals in lost matches)" record={funAwards.heroInDefeat}
                                      players={players} format={(v) => plural(v, 'goal')} />
@@ -214,34 +235,9 @@ function SeasonSummaryContent() {
 }
 
 export default function SummaryPage() {
-    const statsHidden = useStatsHidden();
-    const { seasonId, seasons } = useSeason();
-
-    if (!seasonId) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-screen gap-6">
-                <div className="text-center text-lg font-medium">
-                    👉 Please select a season to continue
-                </div>
-                <SeasonPicker />
-            </div>
-        )
-    }
-
     return (
-        <div className="max-w-4xl mx-auto p-6">
-            <h1 className="text-2xl font-bold mb-2 text-center">🏁 Season Summary - {getSeasonName(seasons, seasonId)}</h1>
-            {statsHidden ? (
-                <p className="text-center text-gray-500 mt-6">🤫 Season summary unlocks after the last match of the season</p>
-            ) : (
-                <SeasonSummaryContent />
-            )}
-            <div className="text-center mt-10">
-                <Link href={"/"}
-                      className="inline-block bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
-                    ⬅️ Back to Dashboard
-                </Link>
-            </div>
-        </div>
+        <SeasonSummaryShell title="🏁 Season Summary" backHref="/" backLabel="⬅️ Back to Dashboard">
+            <SeasonSummaryContent />
+        </SeasonSummaryShell>
     );
 }

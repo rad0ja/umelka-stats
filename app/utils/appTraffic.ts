@@ -37,6 +37,7 @@ export const ROUTE_LABELS: Record<string, string> = {
     '/players/[id]': 'Player profiles',
     '/matches': 'All matches',
     '/summary': 'Season summary',
+    '/summary/pairs': 'Pairs table',
     '/teams': 'Suggest teams',
     '/add-match': 'Add match',
     '/players-manager': 'Players manager',
