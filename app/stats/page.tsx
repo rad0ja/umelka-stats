@@ -1,5 +1,6 @@
 'use client';
 
+import { useMemo } from "react";
 import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
 import { usePlayerStats } from "@/app/hooks/usePlayerStats";
 import TopScorers from "@/app/components/TopScorers";
@@ -17,12 +18,14 @@ import AssistsPerGame from "../components/AssistsPerGame";
 import { useFeatureFlags } from "@/app/hooks/useFeatureFlags";
 import SeasonPicker from "@/app/components/SeasonPicker";
 import NoAssistsNote from "@/app/components/NoAssistsNote";
-import { assistsNotRecorded } from "@/app/utils/playerHelpers";
+import { assistsNotRecorded, getMatchesBeforeLastMatchDay } from "@/app/utils/playerHelpers";
 
 export default function StatsFull() {
     const flags = useFeatureFlags();
     const { players, matches, loading } = usePlayerMatchData();
     const { goals, wins, losses, appearances, assists} = usePlayerStats(matches);
+    const previousMatches = useMemo(() => getMatchesBeforeLastMatchDay(matches), [matches]);
+    const previous = usePlayerStats(previousMatches);
     // Older seasons have no assists at all: their assist tables would only rank zeros
     const showAssistTables = !assistsNotRecorded(matches);
 
@@ -44,6 +47,7 @@ export default function StatsFull() {
 
                 <TopScorers
                     goals={goals}
+                    previous={previous.goals}
                     players={players}
                     showAll={true}
                 />
@@ -51,6 +55,7 @@ export default function StatsFull() {
                 {showAssistTables && (
                     <TopAssist
                         assists={assists}
+                        previous={previous.assists}
                         players={players}
                         showAll={true}
                     />
@@ -58,6 +63,7 @@ export default function StatsFull() {
 
                 <CanadianPoints
                     players={players}
+                    previous={previous}
                     goals={goals}
                     assists={assists}
                     showAll={true}
@@ -65,6 +71,7 @@ export default function StatsFull() {
 
                   <CanadianPointsPerGame
                     players={players}
+                    previous={previous}
                     appearances={appearances}
                     goals={goals}
                     assists={assists}
@@ -73,30 +80,35 @@ export default function StatsFull() {
 
                 <MostWins
                     wins={wins}
+                    previous={previous.wins}
                     players={players}
                     showAll={true}
                 />
 
                 <MostLosses
                     losses={losses}
+                    previous={previous.losses}
                     players={players}
                     showAll={true}
                 />
 
                 <MatchesPlayed
                     players={players}
+                    previous={previous.appearances}
                     appearances={appearances}
                     showAll={true}
                 />
 
                 <WinRatios
                     appearances={appearances}
+                    previous={previous}
                     players={players}
                     wins={wins}
                 />
 
                 <GoalsPerGame
                     appearances={appearances}
+                    previous={previous}
                     players={players}
                     goals={goals}
                 />
@@ -104,6 +116,7 @@ export default function StatsFull() {
                 {showAssistTables && (
                     <AssistsPerGame
                         appearances={appearances}
+                        previous={previous}
                         players={players}
                         assists={assists}
                     />

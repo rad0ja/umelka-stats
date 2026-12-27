@@ -26,6 +26,15 @@ export type PlayerStat = {
     matchesPlayed: number;
 };
 
+// Season totals per player id, as counted by usePlayerStats
+export type PlayerTotals = {
+    goals: Record<string, number>;
+    assists: Record<string, number>;
+    wins: Record<string, number>;
+    losses: Record<string, number>;
+    appearances: Record<string, number>;
+};
+
 // A player's strength for team suggestions (see app/utils/teamSuggestion.ts).
 // The per-stat values are already blended season + all-time and shrunk toward the group average.
 export type PlayerRating = {

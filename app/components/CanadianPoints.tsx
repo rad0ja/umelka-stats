@@ -1,6 +1,7 @@
 'use client';
 
-import { Player } from "@/app/types";
+import { Player, PlayerTotals } from "@/app/types";
+import { getCanadianPoints, getSortedStats } from "@/app/utils/playerHelpers";
 import LeagueTable from "@/app/components/LeagueTable";
 import { usePlayerStats } from "@/app/hooks/usePlayerStats";
 import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
@@ -9,20 +10,24 @@ type Props = {
     players: Player[];
     goals: Record<string, number>;
     assists: Record<string, number>;
+    previous?: PlayerTotals; // totals before the last match day
     showAll?: boolean;
 }
 
-export default function CanadianPoints({players, goals, assists}: Props) {
+export default function CanadianPoints({players, goals, assists, previous}: Props) {
     const { matches } = usePlayerMatchData();
     const { canadianPointsTotal } = usePlayerStats(matches);
 
-    const ids = Object.keys(goals).sort((a, b) => ((goals[b] || 0) + assists[b]) - ((goals[a] || 0) + assists[a]));
+    const scores = getCanadianPoints({ goals, assists });
+    const ids = getSortedStats(scores).map(([id]) => id);
 
     return (
         <LeagueTable
             title="🧮 Canadian points"
             unit="Goals + assists"
             players={players}
+            scores={scores}
+            previousScores={previous && getCanadianPoints(previous)}
             rows={ids.map((id) => ({ id, value: canadianPointsTotal(id), detail: `${goals[id] || 0} + ${assists[id] || 0}` }))}
         />
     )
