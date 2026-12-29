@@ -9,10 +9,11 @@ import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
 type Props = {
     players: Player[];
     appearances: Record<string, number>;
+    previous?: Record<string, number>; // appearances before the last match day
     showAll?: boolean;
 }
 
-export default function MatchesPlayed({players, appearances, showAll}: Props) {
+export default function MatchesPlayed({players, appearances, showAll, previous }: Props) {
     const sortedAppearances = getSortedStats(appearances);
     const displayedAppearances = showAll ? sortedAppearances : sortedAppearances.slice(0, 5);
 
@@ -24,6 +25,8 @@ export default function MatchesPlayed({players, appearances, showAll}: Props) {
             title="📅 Matches played"
             unit="Appearances"
             players={players}
+            scores={appearances}
+            previousScores={previous}
             rows={displayedAppearances.map(([id, value]) => ({ id, value, detail: String(matchesPlayedRatio(id)) }))}
         />
     )

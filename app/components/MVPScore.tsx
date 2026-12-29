@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase';
 import MVPDialog from "@/app/components/MVPDialog";
 import {useSeason} from "@/app/context/SeasonContext";
 import LeagueTable from "@/app/components/LeagueTable";
+import { getMatchesBeforeLastMatchDay } from "@/app/utils/playerHelpers";
 import { maskName, maskScore } from "@/app/utils/statsMask";
 import { useStatsHidden } from "@/app/hooks/useFeatureFlags";
 
@@ -17,6 +18,7 @@ type MVPPlayer = {
 
 export default function MVPScore() {
     const [rawMvps, setRawMvps] = useState<MVPPlayer[]>([]);
+    const [previousScores, setPreviousScores] = useState<Record<string, number>>({});
     const statsHidden = useStatsHidden();
     const { seasonId } = useSeason();
 
@@ -31,6 +33,11 @@ export default function MVPScore() {
             }
 
             setRawMvps(getAllMVPs(playersData, matchesData));
+            setPreviousScores(Object.fromEntries(
+                getAllMVPs(playersData, getMatchesBeforeLastMatchDay(matchesData))
+                    .filter((p) => p.mvpScore > 0)
+                    .map((p) => [p.id, p.mvpScore])
+            ));
         };
 
         fetchAndCompute();
@@ -49,6 +56,8 @@ export default function MVPScore() {
             title="🐐 MVP (aka THE GOAT)"
             unit="Points"
             action={<MVPDialog />}
+            scores={Object.fromEntries(mvps.map((p) => [p.id, p.mvpScore]))}
+            previousScores={previousScores}
             rows={mvps.map((p) => ({ id: p.id, name: p.name, value: p.mvpScore.toFixed(1) }))}
         />
     );

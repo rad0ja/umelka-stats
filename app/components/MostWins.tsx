@@ -7,10 +7,11 @@ import LeagueTable from "@/app/components/LeagueTable";
 type Props = {
     wins:Record<string, number>;
     players: Player[];
+    previous?: Record<string, number>; // wins before the last match day
     showAll?: boolean;
 }
 
-export default function MostWins({ wins, players, showAll}: Props) {
+export default function MostWins({ wins, players, showAll, previous }: Props) {
     const sortedWins = getSortedStats(wins);
     const displayedWins = showAll ? sortedWins : sortedWins.slice(0, 5);
 
@@ -19,6 +20,8 @@ export default function MostWins({ wins, players, showAll}: Props) {
             title="🏆 Most wins"
             unit="Wins"
             players={players}
+            scores={wins}
+            previousScores={previous}
             rows={displayedWins.map(([id, value]) => ({ id, value }))}
         />
     );

@@ -1,8 +1,9 @@
 'use client';
 
+import { useMemo } from "react";
 import { usePlayerStats } from "@/app/hooks/usePlayerStats";
 import { usePlayerMatchData } from "@/app/hooks/usePlayerMatchData";
-import { getLastMatch } from "@/app/utils/playerHelpers";
+import { getLastMatch, getMatchesBeforeLastMatchDay } from "@/app/utils/playerHelpers";
 import MatchSummary from "@/app/components/MatchSummary";
 import TopScorers from "@/app/components/TopScorers";
 import Link from "next/link";
@@ -16,6 +17,8 @@ export default function Dashboard() {
     const flags = useFeatureFlags();
     const { players, matches, loading } = usePlayerMatchData();
     const { goals, wins } = usePlayerStats(matches);
+    const previousMatches = useMemo(() => getMatchesBeforeLastMatchDay(matches), [matches]);
+    const previous = usePlayerStats(previousMatches);
     const lastMatch = getLastMatch(matches);
 
     if (loading) return <div className="p-10 text-center text-muted">Loading the league…</div>
@@ -45,8 +48,8 @@ export default function Dashboard() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <TopScorers goals={goals} players={players} showAll={false} />
-                <MostWins wins={wins} players={players} showAll={false} />
+                <TopScorers goals={goals} previous={previous.goals} players={players} showAll={false} />
+                <MostWins wins={wins} previous={previous.wins} players={players} showAll={false} />
             </div>
 
             <div className="flex flex-wrap gap-2 mt-6 justify-center">

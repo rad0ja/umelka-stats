@@ -28,6 +28,10 @@ _Avoid_: Prefill, parsed match, import
 
 ### Seasons
 
+**Movement**:
+How many positions a player gained (green arrow) or lost (red arrow) in a table since before the most recent match day of the season. Players with equal stats share a position; a player who wasn't in the table before has no **Movement**.
+_Avoid_: Trend, form
+
 **Hidden stats**:
 The stretch before a season finale when standings are deliberately scrambled so nobody knows the real order until the last match.
 _Avoid_: Masked mode, secret mode
@@ -63,6 +67,7 @@ _Avoid_: Stats, analytics, usage stats (in this app "stats" always means footbal
 - A **Board photo** is optional: it can be attached when the **Match** is saved or any time later
 - **Hidden stats**, the winter theme and the goat easter egg are each one **Feature flag**; the winter theme is a single flag covering every winter visual
 - Until **Feature flags** have loaded (or if loading fails), **Hidden stats** counts as on and the other two as off, so real standings never flash on screen
+- During **Hidden stats**, **Movement** isn't shown
 - During **Hidden stats**, **Board photos** are still collected but not shown, since they'd reveal the real tallies
 - **Hidden stats** does not affect **App traffic**: visit counts say nothing about the standings
 - **App traffic** counts visits, not people in the group: one player on a phone and a laptop counts as two visitors
