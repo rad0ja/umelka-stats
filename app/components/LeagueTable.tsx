@@ -47,6 +47,9 @@ export default function LeagueTable({ title, note, unit, rows, scores, previousS
     const positions = getPositions(scores);
     // No arrows during hidden stats: the numbers are scrambled, so any movement would be made up
     const previousPositions = getPositions(statsHidden ? {} : previousScores ?? {});
+    const movementOf = (id: string) => previousPositions[id] ? previousPositions[id] - positions[id] : 0;
+    // The arrows get their own fixed-width column so they line up; it's left out when nobody moved
+    const hasMovement = rows.some((row) => movementOf(row.id) !== 0);
     return (
         <section className="panel overflow-hidden">
             <header className="flex items-center justify-between gap-2 bg-pitch text-white px-4 py-2.5">
@@ -57,7 +60,6 @@ export default function LeagueTable({ title, note, unit, rows, scores, previousS
             <ol>
                 {rows.map((row) => {
                     const position = positions[row.id];
-                    const previousPosition = previousPositions[row.id];
                     return (
                     <li
                         key={row.id}
@@ -76,12 +78,14 @@ export default function LeagueTable({ title, note, unit, rows, scores, previousS
                         >
                             {position}
                         </span>
-                        <div className="flex-1 min-w-0 flex items-center gap-2">
-                            <Link href={`/players/${row.id}`} className="min-w-0 truncate font-medium hover:underline">
-                                {row.name ?? getPlayerName(players ?? [], row.id)}
-                            </Link>
-                            {previousPosition && <Movement change={previousPosition - position} />}
-                        </div>
+                        {hasMovement && (
+                            <span className="w-7 shrink-0 -mx-1 flex">
+                                <Movement change={movementOf(row.id)} />
+                            </span>
+                        )}
+                        <Link href={`/players/${row.id}`} className="flex-1 min-w-0 truncate font-medium hover:underline">
+                            {row.name ?? getPlayerName(players ?? [], row.id)}
+                        </Link>
                         {row.detail && <span className="text-xs text-muted">{row.detail}</span>}
                         <span className="num text-xl min-w-8 text-right">{row.value}</span>
                     </li>
